@@ -926,9 +926,11 @@ async function cicloPC(){
   }finally{ ocupadoPC = false; }
 }
 function numLibre(){ for (let n = 1; n <= MAX_CAMS; n++) if (![...camaras.values()].some(c => c.num === n)) return n; return 0; }
+// Las que silenció la laptop siguen silenciadas aunque el celular se vaya y vuelva, o se recargue esta página
+let mudas = new Set(); try{ mudas = new Set(JSON.parse(sessionStorage.getItem('yv_mudas') || '[]')); }catch(e){}
 function crearCam(id){
   const cam = {id, num: numLibre(), pc: null, dc: null, stream: null, estado: 'conectando', creado: Date.now(), cortadaDesde: 0,
-               pausaTx: false, mic: true, micPC: true, cal: null, flojo: 0, est: {}, orient: 'h', src: null, gain: null, token: null, el: null, video: null};
+               pausaTx: false, mic: true, micPC: !mudas.has(id), cal: null, flojo: 0, est: {}, orient: 'h', src: null, gain: null, token: null, el: null, video: null};
   camaras.set(id, cam);
   return cam;
 }
@@ -1071,7 +1073,9 @@ function micDeCam(cam){
     avisoPC(enviarACam(cam, {pideMic: true}) ? `La Cámara ${cam.num} tiene su micrófono apagado desde el celular: le avisé que lo active.` : `La Cámara ${cam.num} no está conectada.`);
     return;
   }
-  cam.micPC = !cam.micPC; aplicarAudio(); enviarTally(cam); pintarCams();
+  cam.micPC = !cam.micPC; mudas[cam.micPC ? 'delete' : 'add'](cam.id);
+  try{ sessionStorage.setItem('yv_mudas', JSON.stringify([...mudas])); }catch(e){}
+  aplicarAudio(); enviarTally(cam); pintarCams();
 }
 function alternarAudioGen(){
   audioGen = !audioGen; aplicarAudio();
@@ -1483,7 +1487,10 @@ async function iniciarSegPC(){
   segPC = seg;
   if (carpeta){
     try{ const fh = await carpeta.getFileHandle(nombre, {create:true}); seg.writable = await fh.createWritable(); }
-    catch(e){ seg.writable = null; }
+    catch(e){
+      seg.writable = null;
+      if (segPC === seg){ carpeta = null; $('#bCarpeta').textContent = '📁 Elegir carpeta'; $('#bCarpeta').hidden = false; avisoPC('No se puede escribir en la carpeta elegida. Sigo grabando en Descargas: elige otra carpeta.'); }
+    }
   }
   if (segPC !== seg) { if (seg.writable) seg.writable.close().catch(()=>{}); return; }
   try{ seg.rec = new MediaRecorder(s, mt ? {mimeType:mt, videoBitsPerSecond: calidadProg === '1080' ? 10000000 : 6000000} : {}); }
