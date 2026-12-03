@@ -805,6 +805,11 @@ function dibujarPlaca(c, W, H, conTexto){
   const s = Math.min(W, H) / 720;
   c.fillStyle = '#0C1A2E'; c.fillRect(0, 0, W, H);
   const im = imagenLogo(cfgLogo.id);
+  if (!im){      // la misma cruz suave del proyector de Yupaletras (al 6 %)
+    const k = Math.min(W, H) / 1300;
+    c.save(); c.globalAlpha = .06; c.fillStyle = '#fff'; c.translate((W - 1300 * k) / 2, (H - 1300 * k) / 2); c.scale(k, k);
+    c.fill(new Path2D('M610 340h80v180h145v80H690v360h-80V600H465v-80h145z')); c.restore();
+  }
   if (im){
     let lh = Math.min(H * (conTexto ? 0.3 : 0.38), W * 0.6 * im.naturalHeight / im.naturalWidth);
     const lw = lh * im.naturalWidth / im.naturalHeight;
