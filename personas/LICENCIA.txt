@@ -1,0 +1,3 @@
+MediaPipe Tasks Vision 0.10.14 y el modelo Selfie Segmenter son de Google LLC, con licencia Apache 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+Se usan sin cambios (solo se quitó la línea sourceMappingURL).

@@ -145,7 +145,7 @@ label{font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:6px
 #monitor .zona{flex:1;display:flex;min-height:0}
 #progBox{position:relative;flex:1;min-width:0;background:#000;display:flex;align-items:center;justify-content:center}
 #tira{width:240px;flex:none;background:var(--panel);border-left:1px solid var(--borde);display:flex;flex-direction:column;gap:10px;padding:10px;overflow:auto}
-@media (max-width:900px){ #monitor .zona{flex-direction:column} #tira{width:auto;flex-direction:row;border-left:0;border-top:1px solid var(--borde);overflow-x:auto} .camCard,.camAgregar{width:190px;flex:none} }
+@media (max-width:900px){ #barraPC,#monitor .cab{max-height:34vh;overflow:auto} #monitor .zona{flex-direction:column} #tira{width:auto;flex-direction:row;border-left:0;border-top:1px solid var(--borde);overflow-x:auto} .camCard,.camAgregar{width:190px;flex:none} }
 .camCard{background:var(--campo);border:2px solid var(--borde);border-radius:10px;overflow:hidden;cursor:pointer;position:relative;flex:none}
 .camCard:hover{border-color:var(--gris)}
 .camCard.envivo{border-color:var(--rojo);box-shadow:0 0 0 2px var(--rojo)}
@@ -185,8 +185,14 @@ label{font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:6px
 #placaPausa .t1{font-size:28px;font-weight:700}
 #placaPausa .t2{color:var(--sub);font-family:'IBM Plex Mono',monospace}
 /* Panel de logo */
-#panelLogo,#panelTextos{position:absolute;top:0;right:0;bottom:0;width:min(340px,100%);background:var(--panel);border-left:1px solid var(--borde);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:14px;z-index:5}
-#panelLogo[hidden],#panelTextos[hidden]{display:none}
+#panelLogo,#panelTextos,#panelProy,#panelFondo{position:absolute;top:0;right:0;bottom:0;width:min(340px,100%);background:var(--panel);border-left:1px solid var(--borde);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:14px;z-index:5}
+.fd-lista{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fd-lista button{height:64px;padding:4px;font-size:12px;border:2px solid var(--borde);color:#fff;text-shadow:0 1px 3px #000c;background-size:cover;background-position:center}
+.fd-lista button[aria-pressed="true"]{border-color:var(--turq);box-shadow:0 0 0 2px var(--turq) inset}
+#bandaMic{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 104px);text-align:center}
+#bandaMic span{background:var(--rojo);color:#fff;font-weight:700;padding:8px 14px;border-radius:20px;display:inline-block}
+#bandaMic button{padding:9px 16px;margin-left:8px;border-radius:20px}
+.camCard .bMic.mudo{background:var(--rojo);border-color:var(--rojo);color:#fff}
 .pl-cab{display:flex;justify-content:space-between;align-items:center}
 .pl-cab button{padding:8px 14px}
 .pl-nota{font-size:13px}
@@ -211,23 +217,19 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
 #camara .arriba{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(#0C1A2Ecc,#0000)}
 #camara .arriba .der{display:flex;align-items:center;gap:8px}
 #camara .abajo{position:absolute;bottom:0;left:0;right:0;padding:16px 10px calc(env(safe-area-inset-bottom) + 20px);display:flex;justify-content:space-around;align-items:center;background:linear-gradient(#0000,#0C1A2Ecc)}
-.btnRec{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:var(--rojo);padding:0;flex:none}
-.btnRec.grabando{border-radius:18px;width:56px;height:56px;margin:8px}
+.btnMic{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:#0C1A2E99;color:#fff;padding:0;flex:none;display:grid;place-items:center}
+.btnMic svg{width:34px;height:34px}
+.btnMic.mudo{background:var(--rojo)}
+.btnMic .raya{display:none}.btnMic.mudo .raya{display:block}
 .btnRed{width:50px;height:50px;border-radius:50%;padding:0;background:#ffffff33;font-size:22px;flex:none;color:#fff}
 .btnRed.activo{background:var(--ambar);color:var(--tinta)}
 .btnMini{height:38px;padding:0 12px;border-radius:19px;background:#ffffff33;font-size:15px;color:#fff}
-#tiempo{font-variant-numeric:tabular-nums;font-weight:600;color:#fff;font-family:'IBM Plex Mono',monospace}
 #aviso{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);background:#0C1A2Ee6;padding:16px;border-radius:12px;text-align:center;display:none;line-height:1.5}
 #bandaPausa{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 60px);text-align:center}
 #bandaPausa span{background:var(--ambar);color:var(--tinta);font-weight:700;padding:8px 14px;border-radius:20px}
 #bandaPausa[hidden]{display:none}
 .nota{font-size:13px;color:#fffc;text-align:center;position:absolute;bottom:calc(env(safe-area-inset-bottom) + 110px);left:10px;right:10px}
 .nota.alerta{color:var(--tinta);font-weight:700;background:var(--ambar);padding:8px;border-radius:8px}
-#dlgCel{position:absolute;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
-#dlgCel[hidden]{display:none}
-#dlgCel .caja{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:20px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:16px}
-#dlgCel p{color:var(--txt);font-size:16px}
-#dlgCel .bts{display:flex;gap:10px;justify-content:flex-end}
 /* ---------- movimiento al pasar el cursor, como los botones de Yupafinanzas (pedido de Christian, 2026-11-15) ---------- */
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   button{transition:translate .16s cubic-bezier(.2,.8,.2,1),scale .14s,box-shadow .2s,border-color .2s}
@@ -295,7 +297,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
         <div class="pn hero">
           <div class="chips" id="iniLic"></div>
           <h3>Transmisión en vivo</h3>
-          <p>Abre la pantalla de control: ahí conectas los celulares como cámaras, eliges cuál sale al aire y grabas el programa.</p>
+          <p>Abre la pantalla de control: ahí conectas los celulares como cámaras, eliges cuál sale al aire y qué se ve en el proyector. Solo se graba si presionas Grabar.</p>
           <button id="bAbrirPantalla" class="b-gran" onclick="iniciarMonitor()">▶ Abrir pantalla de transmisión</button>
           <p id="iniAviso" class="aviso" hidden></p>
         </div>
@@ -304,7 +306,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
           <ol class="pasos">
             <li><span>Abre la pantalla de transmisión en esta laptop. Aparece un código QR.</span></li>
             <li><span>En cada celular abre esta misma página, toca <b>¿Eres el celular-cámara?</b> y escanea el QR.</span></li>
-            <li><span>Elige qué cámara sale al aire (teclas 1, 2 o 3) y graba el programa.</span></li>
+            <li><span>Elige qué cámara sale al aire (teclas 1, 2 o 3). Si quieres grabar, presiona Grabar y elige la carpeta.</span></li>
           </ol>
         </div>
         <div class="pn">
@@ -314,7 +316,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
             <li>Logo sobre el video</li>
             <li>Horizontal o vertical</li>
             <li>Pausa en vivo</li>
-            <li>Grabación por partes</li>
+            <li>Grabación en la computadora</li>
             <li>Reconexión automática</li>
           </ul>
           <p style="font-size:13px">Recomendado en la laptop: Google Chrome o Microsoft Edge.</p>
@@ -382,7 +384,8 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
     <div class="der">
       <span class="estado" id="estPC"><span class="punto"></span>Preparando…</span>
       <span class="chip ok" id="chipRespaldo" hidden title="Si la conexión directa falla (datos móviles o WiFi que aísla equipos), el video pasa por el servidor de respaldo">🛡 Respaldo activo</span>
-      <button class="sec" id="bSalida" onclick="abrirSalida()" title="Ventana solo con lo que sale en vivo, para la pantalla LED o el proyector">🖥 Salida limpia</button>
+      <button class="sec" id="bSalida" onclick="abrirProyector()" title="La ventana que va en la pantalla LED o el proyector. Ahí eliges qué se ve: el video en vivo, las cámaras o las letras">🖥 Proyector Yupasoft</button>
+      <button class="sec" id="bFondo" onclick="abrirPanelFondo()" title="Deja a las personas y cambia lo que hay detrás">👤 Fondo</button>
       <button class="sec" id="bTextos" onclick="abrirPanelTextos()">✎ Textos</button>
       <button class="sec" id="bLogo" onclick="abrirPanelLogo()">🏷 Logo: ninguno</button>
       <button class="sec" data-a="tema" id="bTemaMon" title="Cambiar tema" aria-label="Cambiar tema"></button>
@@ -438,6 +441,20 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
         <p class="pl-nota" id="sinSoporte" hidden>Este navegador no puede poner el logo en el video. Usa Google Chrome o Microsoft Edge.</p>
         <p class="pl-nota" id="notaCanvas" hidden>En este equipo el logo y los textos necesitan la app abierta y visible: no cambies de app ni bloquees la pantalla mientras grabas.</p>
       </div>
+      <!-- Panel del proyector (solo cuando Yupavideo se abre sin el panel izquierdo del portal) -->
+      <div id="panelProy" class="panelLat" hidden>
+        <div class="pl-cab"><strong>Proyector Yupasoft</strong><button class="sec" onclick="cerrarPaneles()">Listo</button></div>
+        <div id="proyCaja"></div>
+      </div>
+      <!-- Panel de fondo para personas -->
+      <div id="panelFondo" class="panelLat" hidden>
+        <div class="pl-cab"><strong>Fondo para personas</strong><button class="sec" onclick="cerrarPaneles()">Listo</button></div>
+        <p class="pl-nota">Deja a las personas y cambia lo que hay detrás, en la cámara en vivo y en la grabación. Funciona mejor con una o pocas personas cerca de la cámara y buena luz; con público lejano el recorte no es exacto.</p>
+        <div class="fd-lista" id="listaFondos"></div>
+        <input type="file" id="fdArchivo" accept="image/*" hidden>
+        <p class="pl-nota" id="fdEstado"></p>
+        <p class="pl-nota">Enciéndelo y pruébalo antes de empezar el evento.</p>
+      </div>
       <!-- Panel de textos -->
       <div id="panelTextos" class="panelLat" hidden>
         <div class="pl-cab"><strong>Textos en pantalla</strong><button class="sec" onclick="cerrarPanelTextos()">Listo</button></div>
@@ -455,10 +472,11 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
   <div id="barraPC" hidden>
     <button id="bPausaTx" class="ambar" onclick="pausaTxDesdePC()">⏸ Pausar transmisión</button>
     <button id="bFormato" class="sec" onclick="cambiarFormato()">▭ Horizontal</button>
-    <button id="bCalidadProg" class="sec" onclick="cambiarCalidadProg()" title="Calidad del video final (salida limpia y grabación). Las cámaras se ajustan solas.">1080p</button>
+    <button id="bCalidadProg" class="sec" onclick="cambiarCalidadProg()" title="Calidad del video final (proyector y grabación). Las cámaras se ajustan solas.">1080p</button>
     <label class="selAudio">🎤 <select id="selAudio" onchange="audioDe = this.value; aplicarAudio()"></select></label>
-    <button id="bCarpeta" class="sec" onclick="elegirCarpeta()">📁 Elegir carpeta</button>
-    <button id="bRecPC" class="rojo" onclick="alternarRecPC()">● Grabar en la laptop</button>
+    <button id="bAudioGen" class="sec" onclick="alternarAudioGen()" title="Corta o devuelve el audio de toda la transmisión: proyector y grabación">🔊 Audio en vivo: sí</button>
+    <button id="bRecPC" class="rojo" onclick="alternarRecPC()" title="Primero eliges la carpeta; mientras no grabes, es solo en vivo">● Grabar</button>
+    <button id="bCarpeta" class="sec" onclick="elegirCarpeta()" title="Cambiar la carpeta donde se graba" hidden>📁 Carpeta</button>
     <button id="bPausaPC" class="sec" onclick="pausarPC()" hidden>⏸ Pausar grabación</button>
     <button id="bSonido" class="sec" onclick="sonido()">🔇 Escuchar</button>
     <button class="sec" onclick="document.querySelector('#progBox').requestFullscreen?.()" title="Pantalla completa">⛶</button>
@@ -472,32 +490,24 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
   <div class="arriba">
     <span class="estado" id="estCel" style="color:#fff"><span class="punto"></span>Conectando…</span>
     <div class="der">
-      <span id="tiempo"></span>
       <button class="btnMini" onclick="voltear()" title="Si la imagen sale de cabeza">⇅</button>
       <button class="btnMini" onclick="history.back()">✕ Salir</button>
     </div>
   </div>
+  <div id="bandaMic" hidden><span id="bandaMicTx"></span><button id="bandaMicB" onclick="alternarMic()" hidden>Activar</button></div>
   <div id="bandaPausa" hidden><span>⏸ Transmisión en pausa</span></div>
   <div id="aviso"></div>
   <div class="nota" id="nota">No cierres esta pantalla ni cambies de app: la cámara se apaga.</div>
-  <div id="dlgCel" hidden>
-    <div class="caja">
-      <p id="dlgTxt"></p>
-      <div class="bts">
-        <button class="sec" id="dlgNo" onclick="responderDlg(false)">Cancelar</button>
-        <button class="rojo" id="dlgSi" onclick="responderDlg(true)">Sí</button>
-      </div>
-    </div>
-  </div>
   <div class="abajo">
     <button class="btnRed" onclick="reconectarManual()" title="Reconectar">↻</button>
     <button class="btnRed" id="bOrient" onclick="cambiarOrient()" title="Horizontal / Vertical"></button>
-    <button class="btnRec" id="bRec" onclick="alternarRec()" aria-label="Copia de respaldo en el celular"></button>
+    <button class="btnMic" id="bMic" onclick="alternarMic()" aria-label="Apagar el micrófono" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="raya" d="M4 3l16 18"/></svg></button>
     <button class="btnRed" id="bPausa" onclick="alternarPausaTx()" title="Pausar transmisión">⏸</button>
     <button class="btnRed" id="bGirar" onclick="girar()" title="Cambiar cámara">⟲</button>
   </div>
 </section>
 
+<script src="../portal/proyector.js"></script>
 <script>
 /* =====================================================================
    YUPAVIDEO · Yupasoft
@@ -511,7 +521,6 @@ const ICE = [
 ];
 const SEG_CARPETA_MIN = 15;   // laptop con carpeta: un archivo cada 15 min grabados
 const SEG_DESCARGA_MIN = 10;  // laptop sin carpeta: descarga cada 10 min grabados
-const SEG_CEL_MIN = 5;        // copia del celular: descarga cada 5 min grabados
 
 const $ = s => document.querySelector(s);
 let wake = null;
@@ -545,7 +554,6 @@ function tipoVideo(){
   for (const t of FORMATOS) if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
   return '';
 }
-const tipoVideoCel = tipoVideo;
 function extDe(m){ return (m||'').includes('mp4') ? 'mp4' : 'webm'; }
 function nombreArchivo(origen, n, ext){
   const d = new Date(), p = x => String(x).padStart(2,'0');
@@ -568,6 +576,7 @@ function esperar(ms){ return new Promise(r => setTimeout(r, ms)); }
 /* ---------- Conexión con Supabase (publishable key solo en "apikey") ---------- */
 let ses = null;
 try{ ses = JSON.parse(leerLS('yv_sesion') || 'null'); }catch(e){ ses = null; }
+window.addEventListener('storage', e => { if (e.key === 'yv_sesion') { try { ses = JSON.parse(e.newValue || 'null'); } catch (x) { } } });      // otra herramienta abierta renovó o cerró la sesión
 function guardarSesion(s){ ses = s; grabarLS('yv_sesion', s ? JSON.stringify(s) : null); }
 async function sb(path, opts = {}, conSesion = true){
   const h = Object.assign({'apikey': SB_KEY, 'Content-Type': 'application/json'}, opts.headers || {});
@@ -585,14 +594,19 @@ function rpc(fn, args, conSesion = true){ return sb('/rest/v1/rpc/' + fn, {metho
 let refrescando = null;
 async function asegurarToken(){
   if (!ses || ses.expires_at - Date.now()/1000 > 90) return;
-  if (!refrescando) refrescando = (async () => {
+  // Varias herramientas pueden estar abiertas a la vez: solo una renueva la sesión y las demás toman la nueva
+  const conCandado = f => navigator.locks ? navigator.locks.request('yv_token', f) : Promise.resolve().then(f);
+  if (!refrescando) refrescando = conCandado(async () => {
     try{
+      const g = JSON.parse(leerLS('yv_sesion') || 'null');
+      if (g && g.expires_at - Date.now()/1000 > 90){ ses = g; return; }
+      if (!ses) return;
       const d = await sb('/auth/v1/token?grant_type=refresh_token', {method:'POST', body: JSON.stringify({refresh_token: ses.refresh_token})}, false);
       guardarSesion({access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now()/1000 + d.expires_in});
     }catch(e){
       if (e.status && e.status >= 400 && e.status < 500) guardarSesion(null);
     }finally{ refrescando = null; }
-  })();
+  });
   await refrescando;
 }
 async function cerrarSesion(){
@@ -686,11 +700,7 @@ function escapar(t){ return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 function entrar(id){ mostrar(id); history.pushState({pantalla:id}, ''); }
 window.addEventListener('popstate', () => {
   if (visible('camara')) {
-    if (!grabandoCel) { salirCamara(); return; }
-    history.pushState({pantalla:'camara'}, '');
-    preguntar('Hay una copia grabándose en el celular. Si sales, se termina y se guarda.', 'Salir').then(ok => {
-      if (ok) { salirCamara(); history.back(); }
-    });
+    salirCamara();
   } else if (visible('monitor')) {
     if (!salirMonitor()) history.pushState({pantalla:'monitor'}, '');
   }
@@ -731,7 +741,7 @@ let salaPC = '', desdePC = 0, cicloPCTimer = null, ocupadoPC = false;
 const camaras = new Map();          // id de cámara → datos de esa cámara
 let camVivo = null, audioDe = 'vivo', pausaPrograma = false;
 let carpeta = null, grabandoPC = false, pausadoPC = false, grabAutoPausada = false, segPC = null, nSegPC = 0, totalPC = 0, relojPC = null;
-let statsTimer = null, ultBytes = 0, ultT = 0;
+let statsTimer = null;
 let formatoProg = leerLS('yv_formato') || 'h';
 let calidadProg = leerLS('yv_calidad_prog') || '1080';
 let actx = null, bus = null, adest = null, monitorGain = null, sonidoOn = false;
@@ -771,7 +781,7 @@ function dimsPrograma(){
 function prepararPrograma(){
   if (!puedeComponer){ if (modoCanvas) prepararProgramaCanvas(); return; }
   const [W, H] = dimsPrograma();
-  if (!oc){ oc = new OffscreenCanvas(W, H); octx = oc.getContext('2d'); }
+  if (!oc){ oc = new OffscreenCanvas(W, H); octx = oc.getContext('2d', {alpha: false, desynchronized: true}); }
   else if (oc.width !== W || oc.height !== H){ oc.width = W; oc.height = H; }
   if (!gen){
     gen = new MediaStreamTrackGenerator({kind: 'video'});
@@ -781,7 +791,7 @@ function prepararPrograma(){
     progStream = new MediaStream([gen, adest.stream.getAudioTracks()[0]]);
   }
   $('#vidPC').srcObject = progStream;
-  conectarSalida();
+  compartirFuentes();
 }
 /* Encaja una imagen (cuadro o video) en el programa, con logo y texto encima */
 function modoPrograma(){
@@ -814,7 +824,8 @@ function pintarPrograma(c, W, H, fuente, fw, fh){
   const m = modoPrograma();
   if (m !== 'ok'){ dibujarPlaca(c, W, H, m === 'pausa'); return; }
   c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  if (fuente && fw && fh){
+  if (fuente && fw && fh && fondoOn && pintarConFondo(c, W, H, fuente, fw, fh)){ /* ya quedó pintado con el fondo elegido */ }
+  else if (fuente && fw && fh){
     const esc = Math.min(W / fw, H / fh), dw = fw * esc, dh = fh * esc;
     c.drawImage(fuente, (W - dw) / 2, (H - dh) / 2, dw, dh);
   }
@@ -831,7 +842,7 @@ function prepararProgramaCanvas(){
   }
   if (lienzoProg.width !== W || lienzoProg.height !== H){ lienzoProg.width = W; lienzoProg.height = H; }
   $('#vidPC').srcObject = progStream;
-  conectarSalida();
+  compartirFuentes();
   cancelAnimationFrame(bucleProg);
   let ult = 0;
   const paso = t => {
@@ -848,9 +859,9 @@ let ultEmision = 0, latidoProg = null;
 function emitirCuadro(frame){
   const W = oc.width, H = oc.height;
   ultEmision = performance.now();
+  if (genWriter.desiredSize !== null && genWriter.desiredSize <= 0) return;      // aún no sale el anterior: no se gasta en pintar uno que se va a botar
   pintarPrograma(octx, W, H, frame, frame ? frame.displayWidth : 0, frame ? frame.displayHeight : 0);
-  const vf = new VideoFrame(oc, {timestamp: Math.round(performance.now() * 1000)});
-  if (genWriter.desiredSize !== null && genWriter.desiredSize <= 0){ vf.close(); return; }
+  const vf = new VideoFrame(oc, {timestamp: Math.round(performance.now() * 1000), alpha: 'discard'});
   genWriter.write(vf).catch(() => {});
 }
 function lectorCam(cam, track){
@@ -912,7 +923,7 @@ async function cicloPC(){
 function numLibre(){ for (let n = 1; n <= MAX_CAMS; n++) if (![...camaras.values()].some(c => c.num === n)) return n; return 0; }
 function crearCam(id){
   const cam = {id, num: numLibre(), pc: null, dc: null, stream: null, estado: 'conectando', creado: Date.now(), cortadaDesde: 0,
-               pausaTx: false, rec: false, recPausa: false, t: 0, orient: 'h', src: null, gain: null, token: null, el: null, video: null};
+               pausaTx: false, mic: true, micPC: true, cal: null, flojo: 0, est: {}, orient: 'h', src: null, gain: null, token: null, el: null, video: null};
   camaras.set(id, cam);
   return cam;
 }
@@ -939,6 +950,8 @@ async function atenderOferta(d){
   cam.pc = p; cam.dc = null;
   p.ontrack = e => {
     if (cam.pc !== p) return;
+    // Un colchón corto (150 ms): absorbe los tropiezos del WiFi sin que se note el retraso
+    try{ if ('jitterBufferTarget' in e.receiver) e.receiver.jitterBufferTarget = 150; else e.receiver.playoutDelayHint = .15; }catch(err){}
     const s = e.streams && e.streams[0] ? e.streams[0] : new MediaStream([e.track]);
     clearTimeout(cam.deb);
     cam.deb = setTimeout(() => { if (cam.pc === p) camRecibeStream(cam, s); }, 250);
@@ -1020,19 +1033,25 @@ function elegirCam(id){
     // navegador sin compositor: se muestra la cámara tal cual y la grabación empieza una parte nueva
     progStream = new MediaStream([...cam.stream.getVideoTracks(), ...(adest ? adest.stream.getAudioTracks() : [])]);
     $('#vidPC').srcObject = progStream;
-    conectarSalida();
+    compartirFuentes();
     if (segPC){ cerrarSegPC(); setTimeout(iniciarSegPC, 300); }
   }
+  if (window.YVFondo) YVFondo.olvidar();      // otra cámara: el recorte anterior ya no sirve
   aplicarAudio();
   camaras.forEach(c => enviarTally(c));
   pintarCams();
 }
 function enviarACam(cam, obj){ if (cam && cam.dc && cam.dc.readyState === 'open'){ cam.dc.send(JSON.stringify(obj)); return true; } return false; }
-function enviarTally(cam){ enviarACam(cam, {tally: cam.id === camVivo, num: cam.num, calidad: calidadProg}); }
+/* alta = esta cámara se está viendo (al aire o en el proyector): envía con toda su calidad; las demás ahorran WiFi */
+function enviarTally(cam){
+  const tally = cam.id === camVivo;
+  cam.alta = tally || !!(PY && PY.muestra('cam' + cam.num));
+  enviarACam(cam, {tally, alta: cam.alta, num: cam.num, calidad: cam.cal || calidadProg, mic: cam.micPC});
+}
 function datosDeCam(cam, d){
   if (!d || typeof d !== 'object') return;
   if (d.adios){ quitarCam(cam); return; }
-  if (typeof d.rec === 'boolean'){ cam.rec = d.rec; cam.recPausa = !!d.pausa; cam.t = d.t || 0; }
+  if (typeof d.mic === 'boolean' && d.mic !== cam.mic){ cam.mic = d.mic; aplicarAudio(); }
   if (typeof d.pausaTx === 'boolean' && d.pausaTx !== cam.pausaTx){ cam.pausaTx = d.pausaTx; aplicarAudio(); }
   if (d.orient && d.orient !== cam.orient){
     cam.orient = d.orient;
@@ -1040,12 +1059,26 @@ function datosDeCam(cam, d){
   }
   pintarCams();
 }
+/* Micrófonos: la laptop puede silenciar cualquier celular (manda ella). Si el celular se silenció solo, se le pide que lo active. */
+let audioGen = true;
+function micDeCam(cam){
+  if (cam.micPC && !cam.mic){
+    avisoPC(enviarACam(cam, {pideMic: true}) ? `La Cámara ${cam.num} tiene su micrófono apagado desde el celular: le avisé que lo active.` : `La Cámara ${cam.num} no está conectada.`);
+    return;
+  }
+  cam.micPC = !cam.micPC; aplicarAudio(); enviarTally(cam); pintarCams();
+}
+function alternarAudioGen(){
+  audioGen = !audioGen; aplicarAudio();
+  $('#bAudioGen').textContent = audioGen ? '🔊 Audio en vivo: sí' : '🔇 Audio en vivo: no';
+  $('#bAudioGen').className = audioGen ? 'sec' : 'rojo';
+}
 function aplicarAudio(){
   if (!actx) return;
   camaras.forEach(c => {
     if (!c.gain) return;
     const fuente = audioDe === 'vivo' ? c.id === camVivo : c.id === audioDe;
-    const v = fuente && !c.pausaTx && !pausaPrograma ? 1 : 0;
+    const v = fuente && c.micPC && c.mic && audioGen && !c.pausaTx && !pausaPrograma ? 1 : 0;
     c.gain.gain.setTargetAtTime(v, actx.currentTime, 0.04);
   });
 }
@@ -1060,9 +1093,9 @@ document.addEventListener('keydown', e => {
 function elCam(cam){
   if (cam.el) return cam.el;
   const d = document.createElement('div'); d.className = 'camCard';
-  d.innerHTML = '<video autoplay playsinline muted></video><span class="num"></span><div class="info"><span class="est"></span><button class="sec bCopia" title="Copia de respaldo dentro de ese celular">● Copia</button></div>';
+  d.innerHTML = '<video autoplay playsinline muted></video><span class="num"></span><div class="info"><span class="est"></span><button class="sec bMic"></button></div>';
   d.onclick = () => elegirCam(cam.id);
-  d.querySelector('.bCopia').onclick = ev => { ev.stopPropagation(); if (!enviarACam(cam, {cmd: cam.rec ? 'detener' : 'grabar'})) alert('Esa cámara no está conectada.'); };
+  d.querySelector('.bMic').onclick = ev => { ev.stopPropagation(); micDeCam(cam); };
   cam.el = d; cam.video = d.querySelector('video');
   return d;
 }
@@ -1075,9 +1108,11 @@ function pintarCams(){
     d.classList.toggle('cortada', c.estado !== 'vivo');
     d.querySelector('.num').textContent = `${c.num}${vivo ? ' · EN VIVO' : ''}`;
     let est = c.estado === 'vivo' ? (c.pausaTx ? '⏸ En pausa' : (vivo ? 'Al aire' : 'Lista')) : (c.estado === 'conectando' ? 'Conectando…' : 'Sin señal');
-    if (c.rec) est += c.recPausa ? ' · copia ⏸' : ' · copia ●';
     d.querySelector('.est').textContent = est;
-    d.querySelector('.bCopia').textContent = c.rec ? '■ Copia' : '● Copia';
+    const bm = d.querySelector('.bMic'), suena = c.micPC && c.mic;
+    bm.textContent = suena ? '🎤 Sí' : '🔇 No'; bm.classList.toggle('mudo', !suena);
+    bm.title = !c.micPC ? 'Silenciada desde aquí: presiona para devolverle el audio' : !c.mic ? 'El celular apagó su micrófono: presiona para pedirle que lo active' : 'Silenciar el micrófono de esta cámara';
+    bm.setAttribute('aria-label', bm.title);
   });
   // orden: tarjetas por número y al final el botón de agregar
   [...camaras.values()].sort((a, b) => a.num - b.num).forEach(c => tira.appendChild(c.el));
@@ -1095,6 +1130,7 @@ function pintarCams(){
   $('#barraPC').hidden = camaras.size === 0;
   pintarAudioSel();
   actualizarPrograma();
+  compartirFuentes();
 }
 function pintarAudioSel(){
   const sel = $('#selAudio');
@@ -1123,6 +1159,7 @@ function actualizarPrograma(){
     if (bloqueado && !pausadoPC){ pausarPC(); grabAutoPausada = true; }
     else if (!bloqueado && grabAutoPausada && pausadoPC){ pausarPC(); grabAutoPausada = false; }
   }
+  if (!grabandoPC) pintarPC();
   const conectadas = [...camaras.values()].filter(c => c.estado === 'vivo').length;
   if (!camaras.size) estadoPC('Esperando cámaras…');
   else estadoPC(`${conectadas}/${camaras.size} cámara${camaras.size > 1 ? 's' : ''} · en vivo: ${vivo ? 'Cámara ' + vivo.num : '—'}`, conectado ? 'vivo' : 'malo');
@@ -1141,77 +1178,89 @@ function pintarFormato(){
 /* 1080p ↔ 720p: cambia el programa y avisa a todas las cámaras para que envíen en esa calidad */
 function cambiarCalidadProg(){
   calidadProg = calidadProg === '1080' ? '720' : '1080';
+  camaras.forEach(c => { c.cal = null; c.flojo = 0; });
   grabarLS('yv_calidad_prog', calidadProg);
   prepararPrograma(); pintarFormato();
   camaras.forEach(c => enviarTally(c));
   if (segPC){ cerrarSegPC(); setTimeout(iniciarSegPC, 500); }   // cambia el tamaño: empieza una parte nueva
-  avisoPC(calidadProg === '1080' ? 'Calidad 1080p: si la señal se pone ámbar, vuelve a 720p.' : 'Calidad 720p: más estable con WiFi regular.');
+  avisoPC(calidadProg === '1080' ? 'Calidad 1080p: si una cámara va floja, baja sola a 720p para no trabarse.' : 'Calidad 720p: más estable con WiFi regular.');
 }
 
-/* ---------- Salida limpia: ventana solo con el programa, para la pantalla LED ---------- */
-let salidaWin = null, vigiaSalida = null;
-function abrirSalida(){
-  if (salidaWin && !salidaWin.closed){ salidaWin.focus(); return; }
-  const w = window.open('', 'yv_salida', 'popup=yes,width=960,height=560');
-  if (!w){ alert('El navegador bloqueó la ventana. Permite las ventanas emergentes para esta página y vuelve a intentar.'); return; }
-  salidaWin = w;
-  const d = w.document;
-  d.open();
-  d.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Yupavideo · Salida limpia</title><style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
-video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
-#ayuda{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#0C1A2Ef0;color:#F4F7FA;font:600 15px system-ui,sans-serif;padding:12px 14px;border-radius:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:92%;transition:opacity .4s}
-#ayuda button{font:inherit;border:0;border-radius:8px;padding:8px 12px;background:#2ED3B7;color:#0C1A2E;cursor:pointer}
-#ayuda button.sec{background:#183050;color:#F4F7FA}
-body.mov{cursor:default}
-body:not(.mov) #ayuda{opacity:0;pointer-events:none}
-</style></head><body class="mov"><video id="v" autoplay playsinline muted></video>
-<div id="ayuda"><span>Lleva esta ventana a la pantalla LED y pulsa:</span><span id="pantallas"></span><button id="bFull">⛶ Pantalla completa</button><button id="bSon" class="sec">🔇 Sin sonido</button></div></body></html>`);
-  d.close();
-  const v = d.getElementById('v');
-  conectarSalida();
-  const full = (opc) => { (opc ? d.documentElement.requestFullscreen(opc) : d.documentElement.requestFullscreen()).catch(() => {}); };
-  d.getElementById('bFull').onclick = () => full();
-  v.ondblclick = () => d.fullscreenElement ? d.exitFullscreen() : full();
-  d.getElementById('bSon').onclick = () => {
-    v.muted = !v.muted;
-    d.getElementById('bSon').textContent = v.muted ? '🔇 Sin sonido' : '🔊 Con sonido';
+/* ---------- Proyector Yupasoft: una sola ventana para Yupavideo y Yupaletras (portal/proyector.js) ---------- */
+const enEspacio = (() => { try{ return window.parent !== window && !!window.parent.YProy; }catch(e){ return false; } })();
+const PY = enEspacio ? window.parent.YProy : (window.YProy || null);
+if (!enEspacio) window.ypAviso = avisoPC;
+function abrirProyector(){
+  if (!PY){ alert('No se pudo cargar el proyector. Revisa tu internet y recarga la página.'); return; }
+  PY.abrir('yupavideo', enEspacio);
+  if (!enEspacio){ cerrarPaneles(); $('#panelProy').hidden = false; PY.panel($('#proyCaja')); }
+}
+/* Entrega los videos al proyector: el programa y cada cámara conectada */
+function compartirFuentes(){
+  if (!PY) return;
+  PY.fuentes(visible('monitor') ? {prog: progStream, cams: [...camaras.values()].filter(c => c.stream && c.estado === 'vivo').map(c => ({num: c.num, stream: c.stream}))} : null);
+}
+function alCambiarProyector(){
+  const ab = PY.abierta();
+  $('#bSalida').textContent = ab ? '🖥 Proyector Yupasoft (abierto)' : '🖥 Proyector Yupasoft';
+  $('#bSalida').className = ab ? '' : 'sec';
+  camaras.forEach(c => { if (c.alta !== (c.id === camVivo || PY.muestra('cam' + c.num))) enviarTally(c); });
+}
+if (PY){
+  const doc = enEspacio ? window.parent.document : document;
+  doc.addEventListener('yproy', alCambiarProyector);
+  window.addEventListener('pagehide', () => doc.removeEventListener('yproy', alCambiarProyector));
+}
+function cerrarSalida(){ if (!PY) return; PY.fuentes(null); if (!enEspacio) PY.cerrar(); }
+/* Para el panel izquierdo del portal: ¿se puede cerrar sin cortar nada? */
+window.ypOcupado = () => visible('monitor') && [...camaras.values()].some(c => c.estado === 'vivo');
+window.ypGraba = () => grabandoPC;
+
+/* ---------- Fondo para personas (fondo-personas.js) ---------- */
+const FONDOS = [['', 'Sin fondo'], ['desenfoque', 'Desenfocar'], ['azul', 'Azul', '#0B1D3A', '#1B4A7A'], ['turquesa', 'Turquesa', '#0C1A2E', '#159C86'], ['vino', 'Vino', '#3A0B1D', '#7A1B3A'], ['negro', 'Negro', '#000000', '#000000'], ['blanco', 'Blanco', '#FFFFFF', '#E6EAF0'], ['verde', 'Verde croma', '#00B140', '#00B140']];
+let fondoOn = '', fondoCfg = {}, fondoImg = null, fondoMal = 0;
+try{ const u = leerLS('yv_fondo_img'); if (u){ fondoImg = new Image(); fondoImg.src = u; } }catch(e){}
+function pintarConFondo(c, W, H, f, fw, fh){
+  try{ return YVFondo.pintar(c, W, H, f, fw, fh, fondoCfg); }
+  catch(e){ if (++fondoMal > 5){ fondoOn = ''; pintarFondos('El fondo falló en esta computadora y se apagó solo.'); avisoPC('El fondo falló y se apagó solo: la transmisión sigue normal.'); } return false; }
+}
+async function elegirFondo(id){
+  if (!id){ fondoOn = ''; pintarFondos(); return; }
+  const z = FONDOS.find(x => x[0] === id);
+  fondoCfg = id === 'imagen' ? {tipo: 'imagen', img: fondoImg} : id === 'desenfoque' ? {tipo: id} : {tipo: 'color', c1: z[2], c2: z[3]};
+  fondoMal = 0;
+  try{
+    if (!window.YVFondo){ pintarFondos('Preparando…'); await cargarScript('fondo-personas.js'); }
+    if (!YVFondo.listo()){ pintarFondos('Preparando… la primera vez descarga unos 10 MB.'); await YVFondo.cargar(); }
+    fondoOn = id; pintarFondos();
+  }catch(e){ fondoOn = ''; pintarFondos('No se pudo preparar el fondo. Usa Chrome o Edge y revisa el internet.'); }
+}
+function pintarFondos(nota){
+  const l = $('#listaFondos'); l.textContent = '';
+  FONDOS.concat([['imagen', fondoImg ? 'Tu imagen' : 'Subir imagen']]).forEach(([id, n, a, b]) => {
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = n; x.setAttribute('aria-pressed', fondoOn === id ? 'true' : 'false');
+    x.style.background = a ? `linear-gradient(135deg,${a},${b})` : id === 'imagen' && fondoImg ? `url("${fondoImg.src}") center/cover` : '#2A3B52';
+    if (id === 'blanco'){ x.style.color = '#0C1A2E'; x.style.textShadow = 'none'; }
+    x.onclick = () => id === 'imagen' && (!fondoImg || fondoOn === 'imagen') ? $('#fdArchivo').click() : elegirFondo(id);
+    l.appendChild(x);
+  });
+  $('#fdEstado').textContent = nota || (fondoOn ? 'Encendido en la cámara en vivo.' + (fondoOn === 'imagen' ? ' Toca otra vez tu imagen para cambiarla.' : '') : '');
+  $('#bFondo').textContent = fondoOn ? '👤 Fondo: sí' : '👤 Fondo'; $('#bFondo').className = fondoOn ? 'ambar' : 'sec';
+}
+$('#fdArchivo').addEventListener('change', e => {
+  const a = e.target.files[0]; e.target.value = ''; if (!a) return;
+  const im = new Image();
+  im.onload = () => {      // se guarda reducida en este equipo
+    const k = Math.min(1, 1920 / im.naturalWidth, 1080 / im.naturalHeight), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(im.src);
+    const u = cv.toDataURL('image/jpeg', .85); grabarLS('yv_fondo_img', u);
+    fondoImg = new Image(); fondoImg.onload = () => elegirFondo('imagen'); fondoImg.src = u;
   };
-  // En Chrome se puede elegir directamente en qué pantalla va
-  if ('getScreenDetails' in w){
-    const cont = d.getElementById('pantallas');
-    const b = d.createElement('button'); b.className = 'sec'; b.textContent = 'Elegir pantalla…'; cont.appendChild(b);
-    b.onclick = async () => {
-      try{
-        const det = await w.getScreenDetails();
-        cont.innerHTML = '';
-        det.screens.forEach((sc, i) => {
-          const x = d.createElement('button');
-          x.textContent = `Pantalla ${i + 1}${sc.isPrimary ? ' (laptop)' : ''} · ${sc.width}×${sc.height}`;
-          x.onclick = () => full({screen: sc});
-          cont.appendChild(x);
-        });
-      }catch(e){ b.textContent = 'Arrástrala a mano'; }
-    };
-  }
-  let t = null;
-  const mover = () => { d.body.classList.add('mov'); w.clearTimeout(t); t = w.setTimeout(() => d.body.classList.remove('mov'), 2500); };
-  d.addEventListener('mousemove', mover); mover();
-  pintarBotonSalida();
-  clearInterval(vigiaSalida);
-  vigiaSalida = setInterval(() => { if (!salidaWin || salidaWin.closed){ salidaWin = null; clearInterval(vigiaSalida); pintarBotonSalida(); } }, 1000);
-}
-function conectarSalida(){
-  if (!salidaWin || salidaWin.closed) return;
-  const v = salidaWin.document.getElementById('v');
-  if (v && v.srcObject !== progStream){ v.srcObject = progStream; v.play().catch(() => {}); }
-}
-function pintarBotonSalida(){
-  const abierta = !!(salidaWin && !salidaWin.closed);
-  $('#bSalida').textContent = abierta ? '🖥 Salida limpia (abierta)' : '🖥 Salida limpia';
-  $('#bSalida').className = abierta ? '' : 'sec';
-}
-function cerrarSalida(){ try{ if (salidaWin && !salidaWin.closed) salidaWin.close(); }catch(e){} salidaWin = null; pintarBotonSalida(); }
+  im.onerror = () => pintarFondos('Ese archivo no es una imagen.');
+  im.src = URL.createObjectURL(a);
+});
+function cerrarPaneles(){ ['#panelLogo', '#panelTextos', '#panelProy', '#panelFondo'].forEach(p => $(p).hidden = true); }
+function abrirPanelFondo(){ cerrarPaneles(); pintarFondos(); $('#panelFondo').hidden = false; }
 
 /* ---------- Logo sobre el video ---------- */
 let logosEmpresa = [];
@@ -1239,6 +1288,7 @@ function imagenLogo(id){
   const im = imgLogos[id];
   return im.complete && im.naturalWidth ? im : null;
 }
+let logoListo = null;
 function dibujarLogo(c, W, H){
   const im = imagenLogo(cfgLogo.id); if (!im) return;
   const corto = Math.min(W, H);
@@ -1247,16 +1297,21 @@ function dibujarLogo(c, W, H){
   const m = Math.round(corto * 0.04);
   const x = cfgLogo.pos[1] === 'i' ? m : W - lw - m;
   const y = cfgLogo.pos[0] === 's' ? m : H - lh - m;
-  c.save();
+  // El logo con su sombra se prepara una vez y luego solo se pega: la sombra en cada cuadro le quitaba fluidez al video
+  const b = cfgLogo.sombra ? Math.max(4, lw * 0.03) : 0, mg = Math.ceil(b * 2), clave = [cfgLogo.id, Math.round(lw), cfgLogo.sombra].join('|');
+  if (!logoListo || logoListo.clave !== clave){
+    const k = document.createElement('canvas'); k.width = Math.ceil(lw) + mg * 2; k.height = Math.ceil(lh) + mg * 2;
+    const g = k.getContext('2d'); if (b){ g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = b; }
+    g.drawImage(im, mg, mg, lw, lh); logoListo = {clave, k};
+  }
   c.globalAlpha = cfgLogo.opac / 100;
-  if (cfgLogo.sombra){ c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = Math.max(4, lw * 0.03); }
-  c.drawImage(im, x, y, lw, lh);
-  c.restore();
+  c.drawImage(logoListo.k, Math.round(x - mg), Math.round(y - mg));
+  c.globalAlpha = 1;
 }
 function guardarCfgLogo(){ grabarLS(claveCfg(), JSON.stringify(cfgLogo)); }
 function ponerCfg(k, v){ cfgLogo[k] = v; guardarCfgLogo(); pintarPanelLogo(); }
 function elegirLogo(id){ cfgLogo.id = id; cfgLogo.elegido = true; imagenLogo(id); guardarCfgLogo(); pintarPanelLogo(); }
-function abrirPanelLogo(){ cerrarPanelTextos(); pintarPanelLogo(); $('#panelLogo').hidden = false; }
+function abrirPanelLogo(){ cerrarPaneles(); pintarPanelLogo(); $('#panelLogo').hidden = false; }
 function cerrarPanelLogo(){ $('#panelLogo').hidden = true; }
 function pintarPanelLogo(){
   const lista = $('#listaLogos'); lista.innerHTML = '';
@@ -1308,7 +1363,7 @@ function borrarTexto(id){
   if (textoVivo && textoVivo.id === id) ocultarTexto();
   textos = textos.filter(x => x.id !== id); guardarTextos(); pintarTextos();
 }
-function abrirPanelTextos(){ cerrarPanelLogo(); pintarTextos(); $('#panelTextos').hidden = false; }
+function abrirPanelTextos(){ cerrarPaneles(); pintarTextos(); $('#panelTextos').hidden = false; }
 function cerrarPanelTextos(){ $('#panelTextos').hidden = true; }
 function pintarTextos(){
   const enPantalla = textoVivo && !textoVivo.sale ? textoVivo.id : null;
@@ -1357,21 +1412,23 @@ function dibujarTexto(c, W, H){
 async function elegirCarpeta(){
   try{
     carpeta = await window.showDirectoryPicker({mode:'readwrite'});
-    $('#bCarpeta').textContent = '📁 ' + carpeta.name;
+    $('#bCarpeta').textContent = '📁 ' + carpeta.name; $('#bCarpeta').hidden = false;
     if (grabandoPC && segPC) { cerrarSegPC(); iniciarSegPC(); }
-  }catch(e){}
+    return true;
+  }catch(e){ return false; }
 }
-function alternarRecPC(){
+async function alternarRecPC(){
   if (grabandoPC){
-    if (!confirm('¿Terminar la grabación de la laptop?')) return;
+    if (!confirm('¿Terminar la grabación?')) return;
     terminarRecPC();
     return;
   }
-  if (!carpeta && window.showDirectoryPicker && !confirm('No elegiste carpeta: cada ' + SEG_DESCARGA_MIN + ' minutos grabados se descargará un archivo en Descargas. Con carpeta es más seguro.\n\n¿Grabar igual?')) return;
+  // Grabar = elegir la carpeta; si se cancela, sigue solo en vivo. (Donde el navegador no deja elegir carpeta, se descarga por partes.)
+  if (!carpeta && window.showDirectoryPicker && !(await elegirCarpeta())) return;
+  if (grabandoPC || !visible('monitor')) return;
   grabandoPC = true; pausadoPC = false; grabAutoPausada = false; nSegPC = 0; totalPC = 0;
   $('#bRecPC').textContent = '■ Terminar grabación'; $('#bRecPC').className = 'sec';
   $('#bPausaPC').hidden = false; $('#bPausaPC').textContent = '⏸ Pausar grabación';
-  $('#recPCtag').hidden = false;
   clearInterval(relojPC); relojPC = setInterval(tickPC, 1000);
   iniciarSegPC();
   actualizarPrograma();
@@ -1381,9 +1438,9 @@ function terminarRecPC(){
   grabandoPC = false; pausadoPC = false; grabAutoPausada = false;
   cerrarSegPC();
   clearInterval(relojPC);
-  $('#recPCtag').hidden = true;
   $('#bPausaPC').hidden = true;
-  $('#bRecPC').textContent = '● Grabar en la laptop'; $('#bRecPC').className = 'rojo';
+  $('#bRecPC').textContent = '● Grabar'; $('#bRecPC').className = 'rojo';
+  pintarPC();
 }
 function pausarPC(){
   if (!grabandoPC) return;
@@ -1405,6 +1462,8 @@ function tickPC(){
   pintarPC();
 }
 function pintarPC(){
+  $('#recPCtag').hidden = !grabandoPC && !camaras.size;
+  if (!grabandoPC){ $('#recPCtag').innerHTML = '<span class="punto vivo"></span>En vivo · sin grabar'; return; }
   $('#recPCtag').innerHTML = pausadoPC
     ? `<span class="punto pausa"></span>Grabación en pausa · ${reloj(totalPC)} · parte ${nSegPC}`
     : `<span class="punto rec"></span>Grabando · ${reloj(totalPC)} · parte ${nSegPC}`;
@@ -1426,7 +1485,7 @@ async function iniciarSegPC(){
   catch(e){ seg.rec = new MediaRecorder(s); }
   seg.rec.ondataavailable = e => {
     if (!e.data.size) return;
-    if (seg.writable) seg.cola = seg.cola.then(() => seg.writable.write(e.data)).catch(() => {});
+    if (seg.writable) seg.cola = seg.cola.then(() => seg.writable.write(e.data)).catch(err => fallaGrabar(seg, err));
     else seg.trozos.push(e.data);
   };
   seg.rec.onstop = async () => {
@@ -1436,6 +1495,13 @@ async function iniciarSegPC(){
   seg.rec.start(1000);
   if (pausadoPC) seg.rec.pause();
   pintarPC();
+}
+/* La carpeta dejó de aceptar (disco lleno, USB retirado): se avisa y se sigue por Descargas en vez de perder el resto sin saberlo */
+function fallaGrabar(seg){
+  if (seg.fallo) return; seg.fallo = true;
+  carpeta = null; $('#bCarpeta').textContent = '📁 Elegir carpeta'; $('#bCarpeta').hidden = !window.showDirectoryPicker;
+  avisoPC('No se puede escribir en la carpeta (¿disco lleno o USB retirado?). Sigo grabando en Descargas: elige otra carpeta.');
+  if (segPC === seg && grabandoPC){ cerrarSegPC(); iniciarSegPC(); }
 }
 function cerrarSegPC(){
   if (!segPC) return;
@@ -1449,44 +1515,55 @@ function sonido(){
   $('#bSonido').textContent = sonidoOn ? '🔊 Silenciar' : '🔇 Escuchar';
 }
 function vigilarCalidad(){
-  clearInterval(statsTimer); ultBytes = 0; ultT = 0;
-  let ultCam = null;
+  clearInterval(statsTimer);
   statsTimer = setInterval(async () => {
-    const cam = camVivo && camaras.get(camVivo);
-    if (!cam || !cam.pc){ $('#calidad').hidden = true; return; }
-    if (ultCam !== cam.id){ ultCam = cam.id; ultBytes = 0; ultT = 0; }
-    try{
-      const st = await cam.pc.getStats();
-      // ¿la cámara en vivo está pasando por el servidor de respaldo?
-      let par = null, viaRespaldo = false;
+    for (const cam of [...camaras.values()]){
+      const vivo = cam.id === camVivo;
+      if (!cam.pc || cam.estado !== 'vivo'){ if (vivo) $('#calidad').hidden = true; continue; }
+      let st; try{ st = await cam.pc.getStats(); }catch(e){ continue; }
+      // ¿está pasando por el servidor de respaldo?
+      let par = null, viaRespaldo = false, v = null;
       st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) par = st.get(r.selectedCandidatePairId); });
       if (!par) st.forEach(r => { if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') par = r; });
       if (par){
         const l = st.get(par.localCandidateId), rm = st.get(par.remoteCandidateId);
         viaRespaldo = !!((l && l.candidateType === 'relay') || (rm && rm.candidateType === 'relay'));
       }
-      st.forEach(r => {
-        if (r.type === 'inbound-rtp' && r.kind === 'video'){
-          const ahora = r.timestamp, kbps = ultT ? Math.round((r.bytesReceived - ultBytes) * 8 / (ahora - ultT)) : 0;
-          ultBytes = r.bytesReceived; ultT = ahora;
-          const fps = Math.round(r.framesPerSecond || 0), ancho = r.frameWidth || 0, alto = r.frameHeight || 0;
-          const bueno = fps >= 24 && kbps > 1200;
-          $('#calidad').hidden = false;
-          $('#calidad').innerHTML = cam.pausaTx || pausaPrograma
-            ? `<span class="punto pausa"></span>Transmisión en pausa`
-            : `<span class="punto ${bueno ? 'vivo' : 'malo'}"></span>Cámara ${cam.num} · ${ancho}×${alto} · ${fps} fps · ${(kbps/1000).toFixed(1)} Mbps ${bueno ? '· señal buena' : '· señal débil'}${viaRespaldo ? ' · vía respaldo' : ''}`;
+      st.forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'video') v = r; });
+      if (!v) continue;
+      const a = cam.est, dt = a.id === v.id ? v.timestamp - a.t : 0;
+      const kbps = dt > 0 ? Math.round((v.bytesReceived - a.b) * 8 / dt) : 0, fps = dt > 0 ? Math.round((v.framesDecoded - a.f) * 1000 / dt) : Math.round(v.framesPerSecond || 0);
+      const conge = dt > 0 ? (v.freezeCount || 0) - a.c : 0;
+      // perdidos = por el WiFi o por la computadora. Pocos cuadros sin pérdidas es solo poca luz (el celular graba a 15): ahí no se baja nada
+      const malos = (v.packetsLost || 0) + (v.framesDropped || 0), perdidos = dt > 0 ? malos - (a.m || 0) : 0;
+      cam.est = {m: malos, id: v.id, t: v.timestamp, b: v.bytesReceived, f: v.framesDecoded, c: v.freezeCount || 0};
+      const parada = cam.pausaTx || pausaPrograma;
+      // Fluidez primero: si una cámara va floja unos 8 segundos, baja sola a 720p (las demás no cambian)
+      if (dt > 0 && !parada && document.visibilityState === 'visible'){
+        cam.flojo = conge > 0 || (fps < 18 && perdidos > 5) ? cam.flojo + 1 : Math.max(0, cam.flojo - 1);
+        if (cam.flojo >= 4 && calidadProg === '1080' && !cam.cal){
+          cam.cal = '720'; cam.flojo = 0; enviarTally(cam);
+          avisoPC(`La Cámara ${cam.num} va con poca señal: la bajé a 720p para que no se trabe.`);
         }
-      });
-    }catch(e){}
+      }
+      if (!vivo) continue;
+      const ancho = v.frameWidth || 0, alto = v.frameHeight || 0, bueno = !conge && (fps >= 22 || (fps >= 12 && perdidos <= 5));
+      $('#calidad').hidden = false;
+      $('#calidad').innerHTML = parada
+        ? `<span class="punto pausa"></span>Transmisión en pausa`
+        : `<span class="punto ${bueno ? 'vivo' : 'malo'}"></span>Cámara ${cam.num} · ${ancho}×${alto} · ${fps} fps · ${(kbps/1000).toFixed(1)} Mbps ${bueno ? '· fluida' : '· señal débil'}${viaRespaldo ? ' · vía respaldo' : ''}${fondoOn && window.YVFondo ? ' · fondo ' + YVFondo.ms() + ' ms' : ''}`;
+    }
   }, 2000);
 }
 function salirMonitor(){
   if (grabandoPC && !confirm('La laptop está grabando. Si sales, se termina la grabación y se guarda lo grabado. ¿Salir?')) return false;
+  if (!grabandoPC && window.ypOcupado() && !confirm('Hay cámaras en vivo. Si sales, se corta la transmisión. ¿Salir?')) return false;
   if (grabandoPC) terminarRecPC();
+  fondoOn = '';
   clearInterval(statsTimer); clearInterval(cicloPCTimer);
   cancelAnimationFrame(bucleProg);
   cerrarSalida();
-  cerrarPanelLogo(); cerrarPanelTextos();
+  cerrarPaneles();
   [...camaras.values()].forEach(c => quitarCam(c));
   camVivo = null; pausaPrograma = false; salaPC = '';
   $('#vidPC').srcObject = null;
@@ -1495,9 +1572,11 @@ function salirMonitor(){
   if (sonidoOn) sonido();
   soltarPantalla();
   mostrar('inicio');
+  compartirFuentes();
+  $('#recPCtag').hidden = true;
   return true;
 }
-window.addEventListener('beforeunload', e => { if (grabandoPC || grabandoCel) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (grabandoPC || window.ypOcupado()) { e.preventDefault(); e.returnValue = ''; } });
 
 /* =====================================================================
    CELULAR
@@ -1511,8 +1590,8 @@ let tally = false, numCam = 0, llenoHasta = 0, ultSondeo = 0;
 let camId = leerLS('yv_cam');
 if (!camId){ camId = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); grabarLS('yv_cam', camId); }
 let ofertaEnviada = 0, ultimoBien = 0;
-let grab = null, grabandoCel = false, pausadoCel = false, relojCel = null, nSegCel = 0, totalCel = 0, segAcumCel = 0;
-let pausadoTx = false, copiaAutoPausada = false;
+let pausadoTx = false, alta = true;
+let micCel = true, micPC = true;      // micrófono: lo que decidió este celular y lo que decidió la laptop (suena solo si los dos dicen que sí)
 let gx = 0, gy = 0, costado = 0, giroUI = 0;
 const esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -1575,23 +1654,43 @@ function ajustarLienzo(){
   $('#bOrient').title = orient === 'h' ? 'Horizontal (toca para vertical)' : 'Vertical (toca para horizontal)';
 }
 function armarSalida(){
-  if (!lienzo){ lienzo = $('#lienzo'); ctx2d = lienzo.getContext('2d'); }
+  if (!lienzo){ lienzo = $('#lienzo'); ctx2d = lienzo.getContext('2d', {alpha: false}); }
   ajustarLienzo();
   if (!pistaLienzo || pistaLienzo.readyState === 'ended') pistaLienzo = lienzo.captureStream(30).getVideoTracks()[0];
   salida = new MediaStream([pistaLienzo, ...stream.getAudioTracks()]);
   aplicarEstadoPistas();
+  try{ pistaLienzo.contentHint = 'motion'; }catch(e){}      // fluidez antes que nitidez
   cancelAnimationFrame(bucle);
   bucle = requestAnimationFrame(dibujar);
+  pedirCuadro();
 }
 function aplicarEstadoPistas(){
   if (pistaLienzo) pistaLienzo.enabled = !pausadoTx;
-  if (stream) stream.getAudioTracks().forEach(t => t.enabled = !pausadoTx);
+  if (stream) stream.getAudioTracks().forEach(t => t.enabled = !pausadoTx && micCel && micPC);
+}
+/* Un dibujo por cada cuadro nuevo de la cámara: sin cuadros repetidos ni saltados. Si el navegador no lo permite (o se
+   detiene), el reloj de la pantalla lo reemplaza solo. */
+let pidiendo = false, ultCuadro = 0, ultAviso = 0;
+function pedirCuadro(){
+  const v = $('#vidCel');
+  if (pidiendo || !v.requestVideoFrameCallback) return;
+  pidiendo = true;
+  v.requestVideoFrameCallback(() => {
+    pidiendo = false;
+    if (!stream || !visible('camara')) return;
+    ultCuadro = performance.now();
+    pintarCuadro(); pedirCuadro();
+  });
 }
 function dibujar(t){
   bucle = requestAnimationFrame(dibujar);
+  if (t - ultAviso > 150){ ultAviso = t; aplicarGiroUI(); }
+  if (performance.now() - ultCuadro < 120) return;
   if (t - ultDibujo < 30) return;
   ultDibujo = t;
-  aplicarGiroUI();
+  pintarCuadro(); pedirCuadro();
+}
+function pintarCuadro(){
   const v = $('#vidCel'), W = lienzo.width, H = lienzo.height;
   ctx2d.fillStyle = '#000'; ctx2d.fillRect(0, 0, W, H);
   const sw = v.videoWidth, sh = v.videoHeight;
@@ -1733,14 +1832,16 @@ async function conectar(){
   const p = new RTCPeerConnection({iceServers: iceActual});
   pcCel = p;
   salida.getTracks().forEach(t => p.addTrack(t, salida));
+  preferirH264(p);
   const dc = p.createDataChannel('control', {ordered: true});
   dcCel = dc;
   dc.onopen = () => { if (dcCel === dc) enviarEstado(); };
   dc.onmessage = m => {
     if (dcCel !== dc) return;
     let d = null; try{ d = JSON.parse(m.data); }catch(e){ return; }
-    if (d.cmd === 'grabar') empezarCel();
-    if (d.cmd === 'detener') detenerCel();
+    if (typeof d.mic === 'boolean' && d.mic !== micPC){ micPC = d.mic; aplicarEstadoPistas(); pintarMic(); }
+    if (d.pideMic){ pintarMic(true); if (navigator.vibrate) navigator.vibrate([120, 80, 120]); }
+    if (typeof d.alta === 'boolean' && d.alta !== alta){ alta = d.alta; subirCalidad(p); }
     if (d.cmd === 'pausaTx') alternarPausaTx();
     if (typeof d.tally === 'boolean'){ tally = d.tally; numCam = d.num || numCam; pintarTally(); }
     if ((d.calidad === '1080' || d.calidad === '720') && d.calidad !== calidad) cambiarCalidadCel(d.calidad);
@@ -1809,35 +1910,40 @@ async function cambiarCalidadCel(nueva){
   const vt = stream && stream.getVideoTracks()[0];
   if (vt){ try{ await vt.applyConstraints(restricciones(false).video); }catch(e){} }
   ajustarLienzo();
-  if (grabandoCel) segmentoCel();          // la copia sigue en una parte nueva con el nuevo tamaño
   if (pcCel && pcCel.connectionState === 'connected') subirCalidad(pcCel);
 }
+/* H.264 lo codifica el chip del celular: se calienta menos y no se traba en eventos largos */
+function preferirH264(p){
+  try{
+    const cs = RTCRtpSender.getCapabilities('video').codecs, h = cs.filter(k => /h264/i.test(k.mimeType));
+    if (!h.length) return;
+    p.getTransceivers().forEach(t => { if (t.sender.track && t.sender.track.kind === 'video' && t.setCodecPreferences) t.setCodecPreferences(h.concat(cs.filter(k => !/h264/i.test(k.mimeType)))); });
+  }catch(e){}
+}
 async function subirCalidad(pc){
-  const tope = calidad === '1080' ? 8000000 : 4000000;
+  // La que se está viendo va a toda calidad; la que espera gasta poco WiFi y sube al instante cuando la eligen
+  const tope = calidad === '1080' ? (alta ? 7000000 : 2500000) : (alta ? 4000000 : 1500000);
   for (const s of pc.getSenders()){
     if (s.track && s.track.kind === 'video'){
       const p = s.getParameters();
       if (!p.encodings || !p.encodings.length) p.encodings = [{}];
       p.encodings[0].maxBitrate = tope;
-      p.degradationPreference = 'balanced';
+      p.encodings[0].maxFramerate = 30;
+      p.degradationPreference = 'maintain-framerate';      // si falta señal, baja la nitidez pero no se traba
       try{ await s.setParameters(p); }catch(e){}
     }
   }
 }
 async function reabrirTodo(){
-  const seguiaGrabando = grabandoCel;
-  if (seguiaGrabando) detenerCel();
   try{ await abrirCamara(); }catch(e){ aviso('La cámara se apagó. Toca ↻ o sal y vuelve a entrar.'); return; }
   conectar();
-  if (seguiaGrabando) empezarCel();
 }
 function reconectarManual(){ conectar(); }
 function enviarEstado(){
   if (dcCel && dcCel.readyState === 'open')
-    dcCel.send(JSON.stringify({rec: grabandoCel, pausa: pausadoCel, t: totalCel, orient, pausaTx: pausadoTx}));
+    dcCel.send(JSON.stringify({mic: micCel, orient, pausaTx: pausadoTx}));
 }
 function cambiarOrient(){
-  if (grabandoCel){ preguntar('Termina la copia del celular antes de cambiar entre horizontal y vertical.', 'Entendido', true); return; }
   orient = orient === 'h' ? 'v' : 'h';
   grabarLS('yv_orient', orient);
   ajustarLienzo();
@@ -1849,10 +1955,6 @@ function voltear(){ volteado = !volteado; }
 function alternarPausaTx(){
   pausadoTx = !pausadoTx;
   aplicarEstadoPistas();
-  if (grabandoCel){
-    if (pausadoTx && !pausadoCel){ pausarCel(); copiaAutoPausada = true; }
-    else if (!pausadoTx && copiaAutoPausada && pausadoCel){ pausarCel(); copiaAutoPausada = false; }
-  }
   $('#bPausa').textContent = pausadoTx ? '▶' : '⏸';
   $('#bPausa').classList.toggle('activo', pausadoTx);
   $('#bPausa').title = pausadoTx ? 'Reanudar transmisión' : 'Pausar transmisión';
@@ -1860,78 +1962,22 @@ function alternarPausaTx(){
   enviarEstado();
 }
 
-/* Copia de respaldo en el celular, en partes cortas para no llenar la memoria */
-function alternarRec(){
-  if (!grabandoCel) { empezarCel(); return; }
-  preguntar('¿Terminar la copia del celular?', 'Terminar').then(ok => { if (ok) detenerCel(); });
+/* Micrófono del celular. La laptop también puede silenciarlo, y en ese caso manda la laptop. */
+function alternarMic(){
+  if (!micPC && micCel){ pintarMic(); return; }      // lo silenció la laptop: desde aquí no se puede devolver
+  micCel = !micCel;
+  aplicarEstadoPistas(); pintarMic(); enviarEstado();
 }
-let respuestaDlg = null;
-function preguntar(texto, textoSi, soloAviso){
-  if (respuestaDlg) respuestaDlg(false);
-  $('#dlgTxt').textContent = texto;
-  $('#dlgSi').textContent = textoSi || 'Sí';
-  $('#dlgNo').hidden = !!soloAviso;
-  $('#dlgCel').hidden = false;
-  return new Promise(res => { respuestaDlg = res; });
+function pintarMic(piden){
+  const suena = micCel && micPC, b = $('#bMic');
+  b.classList.toggle('mudo', !suena); b.setAttribute('aria-pressed', suena ? 'false' : 'true');
+  b.setAttribute('aria-label', suena ? 'Apagar el micrófono' : 'Activar el micrófono'); b.title = b.getAttribute('aria-label');
+  $('#bandaMic').hidden = suena;
+  $('#bandaMicTx').textContent = !micPC ? '🔇 Silenciado desde la laptop' : piden ? 'La laptop pide tu micrófono' : '🔇 Micrófono apagado';
+  $('#bandaMicB').hidden = !(piden && micPC && !micCel);
 }
-function responderDlg(v){
-  $('#dlgCel').hidden = true;
-  const r = respuestaDlg; respuestaDlg = null;
-  if (r) r(v);
-}
-function empezarCel(){
-  if (!salida || grabandoCel) return;
-  grabandoCel = true; pausadoCel = false; copiaAutoPausada = false; nSegCel = 0; totalCel = 0;
-  $('#bRec').classList.add('grabando');
-  $('#bGirar').disabled = true; $('#bOrient').disabled = true;
-  clearInterval(relojCel); relojCel = setInterval(tickCel, 1000);
-  segmentoCel();
-  if (pausadoTx){ pausarCel(); copiaAutoPausada = true; }
-  pintarCel(); enviarEstado();
-}
-function segmentoCel(){
-  if (grab && grab.state !== 'inactive') grab.stop();
-  nSegCel++; segAcumCel = 0;
-  const mt = tipoVideoCel(), propios = [], nombre = nombreArchivo('celular', nSegCel, extDe(mt));
-  let r;
-  try{ r = new MediaRecorder(salida, mt ? {mimeType:mt, videoBitsPerSecond:4000000} : {}); }
-  catch(e){ r = new MediaRecorder(salida); }
-  r.ondataavailable = e => e.data.size && propios.push(e.data);
-  r.onstop = () => descargar(propios, r.mimeType, nombre);
-  r.start(1000);
-  if (pausadoCel) r.pause();
-  grab = r;
-}
-function tickCel(){
-  if (grabandoCel && !pausadoCel){
-    totalCel++; segAcumCel++;
-    if (segAcumCel >= SEG_CEL_MIN * 60) segmentoCel();
-  }
-  pintarCel(); enviarEstado();
-}
-function pintarCel(){
-  if (!grabandoCel) { $('#tiempo').textContent = ''; return; }
-  $('#tiempo').innerHTML = `<span class="punto ${pausadoCel ? 'pausa' : 'rec'}"></span>${pausadoCel ? 'Pausa · ' : ''}${reloj(totalCel)}`;
-}
-function pausarCel(){
-  if (!grabandoCel || !grab) return;
-  pausadoCel = !pausadoCel;
-  if (pausadoCel && grab.state === 'recording') grab.pause();
-  if (!pausadoCel && grab.state === 'paused') grab.resume();
-  pintarCel(); enviarEstado();
-}
-function detenerCel(){
-  if (!grabandoCel) return;
-  grabandoCel = false; pausadoCel = false; copiaAutoPausada = false;
-  clearInterval(relojCel);
-  if (grab && grab.state !== 'inactive') grab.stop();
-  grab = null;
-  $('#bRec').classList.remove('grabando');
-  $('#bGirar').disabled = false; $('#bOrient').disabled = false;
-  pintarCel(); enviarEstado();
-}
+
 async function girar(){
-  if (grabandoCel) return;
   facing = facing === 'environment' ? 'user' : 'environment';
   try{
     const nuevo = await navigator.mediaDevices.getUserMedia({video: restricciones(false).video});
@@ -1943,8 +1989,6 @@ async function girar(){
   }catch(e){ facing = facing === 'environment' ? 'user' : 'environment'; }
 }
 function salirCamara(){
-  responderDlg(false);
-  detenerCel();
   try{ if (dcCel && dcCel.readyState === 'open') dcCel.send(JSON.stringify({adios: true})); }catch(e){}   // la laptop la retira al instante
   tally = false; numCam = 0;
   $('#camara').classList.remove('alAire'); $('#estCel').classList.remove('alAire');
@@ -1953,7 +1997,7 @@ function salirCamara(){
   try{ pcCel && pcCel.close(); }catch(e){}
   pcCel = null; dcCel = null;
   if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null; salida = null; pausadoTx = false;
+  stream = null; salida = null; pausadoTx = false; micCel = true; micPC = true; alta = true; pintarMic();
   $('#bandaPausa').hidden = true; $('#bPausa').textContent = '⏸'; $('#bPausa').classList.remove('activo');
   $('#vidCel').srcObject = null;
   aviso(''); nota('');
