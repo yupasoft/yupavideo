@@ -1,12 +1,13 @@
 // Yupavideo · service worker (Yupasoft)
 // Siempre intenta traer la versión nueva de internet; si no hay conexión, usa la guardada.
 // Las llamadas a Supabase y las conexiones de video NO pasan por aquí.
-const CACHE = 'yupavideo-v28';
+const CACHE = 'yupavideo-v29';
 const ARCHIVOS = [
   './',
   './index.html',
   './admin.html',
   './fondo-personas.js',
+  './escenas.js',
   '../portal/proyector.js',
   '../portal/pixel.js',
   '../portal/pixel.webp',
@@ -33,6 +34,7 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  if (/\/instrucciones\//.test(e.request.url)) return;      // los videos de instrucciones no se guardan
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   const propio = url.origin === location.origin;

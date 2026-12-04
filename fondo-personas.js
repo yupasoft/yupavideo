@@ -46,7 +46,7 @@
     gm.putImageData(pix, 0, 0);
     ms = ms ? ms * .9 + (performance.now() - t0) * .1 : performance.now() - t0;
   }
-  /* Pinta el programa con el fondo elegido. Devuelve false si aún no está listo (se pinta normal). cfg = {tipo, c1, c2, img} */
+  /* Pinta el programa con el fondo elegido. Devuelve false si aún no está listo (se pinta normal). cfg = {tipo, c1, c2, img, esc, vid} */
   function pintar(c, W, H, f, fw, fh, cfg) {
     if (!seg) return false;
     // Si la computadora va justa, el recorte se calcula en un cuadro de cada dos; el video sigue fluido
@@ -61,6 +61,10 @@
       gb.imageSmoothingQuality = 'high'; gb.drawImage(f, 0, 0, bw, bh);
       c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
       const k = Math.max(W / bw, H / bh) * 1.05; c.drawImage(borr, (W - bw * k) / 2, (H - bh * k) / 2, bw * k, bh * k);
+    } else if (cfg.tipo === 'escena' && window.YVEscenas && YVEscenas.pintar(c, W, H, cfg.esc, performance.now() / 1000)) {
+      // fondo con movimiento: ya quedó pintado
+    } else if (cfg.tipo === 'video' && cfg.vid && cfg.vid.readyState >= 2 && cfg.vid.videoWidth) {
+      const v = cfg.vid, k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k; if (v.paused) v.play().catch(() => { }); c.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
     } else if (cfg.tipo === 'imagen' && cfg.img && cfg.img.complete && cfg.img.naturalWidth) {
       const im = cfg.img, k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; c.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
     } else {

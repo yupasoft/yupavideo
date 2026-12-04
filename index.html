@@ -188,6 +188,7 @@ label{font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:6px
 #panelLogo,#panelTextos,#panelProy,#panelFondo{position:absolute;top:0;right:0;bottom:0;width:min(340px,100%);background:var(--panel);border-left:1px solid var(--borde);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:14px;z-index:5}
 .fd-lista{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .fd-lista button{height:64px;padding:4px;font-size:12px;border:2px solid var(--borde);color:#fff;text-shadow:0 1px 3px #000c;background-size:cover;background-position:center}
+.fd-lista button{position:relative;overflow:hidden}.fd-lista canvas,.fd-lista video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.fd-lista span{position:relative;z-index:1}
 .fd-lista button[aria-pressed="true"]{border-color:var(--turq);box-shadow:0 0 0 2px var(--turq) inset}
 #bandaMic{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 104px);text-align:center}
 #bandaMic span{background:var(--rojo);color:#fff;font-weight:700;padding:8px 14px;border-radius:20px;display:inline-block}
@@ -450,8 +451,12 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
       <div id="panelFondo" class="panelLat" hidden>
         <div class="pl-cab"><strong>Fondo para personas</strong><button class="sec" onclick="cerrarPaneles()">Listo</button></div>
         <p class="pl-nota">Deja a las personas y cambia lo que hay detrás, en la cámara en vivo y en la grabación. Funciona mejor con una o pocas personas cerca de la cámara y buena luz; con público lejano el recorte no es exacto.</p>
+        <div class="pl-nota"><b>Con movimiento</b></div>
+        <div class="fd-lista" id="listaEscenas"></div>
+        <div class="pl-nota"><b>Quietos</b></div>
         <div class="fd-lista" id="listaFondos"></div>
         <input type="file" id="fdArchivo" accept="image/*" hidden>
+        <input type="file" id="fdVideo" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden>
         <p class="pl-nota" id="fdEstado"></p>
         <p class="pl-nota">Enciéndelo y pruébalo antes de empezar el evento.</p>
       </div>
@@ -508,6 +513,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
 </section>
 
 <script src="../portal/proyector.js"></script>
+<script src="escenas.js"></script>
 <script>
 /* =====================================================================
    YUPAVIDEO · Yupasoft
@@ -1227,25 +1233,68 @@ window.ypGraba = () => grabandoPC;
 
 /* ---------- Fondo para personas (fondo-personas.js) ---------- */
 const FONDOS = [['', 'Sin fondo'], ['desenfoque', 'Desenfocar'], ['azul', 'Azul', '#0B1D3A', '#1B4A7A'], ['turquesa', 'Turquesa', '#0C1A2E', '#159C86'], ['vino', 'Vino', '#3A0B1D', '#7A1B3A'], ['negro', 'Negro', '#000000', '#000000'], ['blanco', 'Blanco', '#FFFFFF', '#E6EAF0'], ['verde', 'Verde croma', '#00B140', '#00B140']];
-let fondoOn = '', fondoCfg = {}, fondoImg = null, fondoMal = 0;
+let fondoOn = '', fondoCfg = {}, fondoImg = null, fondoMal = 0, fondoVid = null, fondoPend = '', fondoTurno = 0;
+/* El recorte se va preparando al abrir el panel: al elegir un fondo sale (y se mueve) de inmediato */
+let fondoPrep = null;
+function prepararFondo(){
+  if (!fondoPrep) fondoPrep = (async () => { if (!window.YVFondo) await cargarScript('fondo-personas.js'); await YVFondo.cargar(); })().catch(e => { fondoPrep = null; throw e; });
+  return fondoPrep;
+}
+/* Las miniaturas con movimiento se mueven mientras el panel está abierto */
+let bucleMini = 0;
+function moverMinis(){
+  clearTimeout(bucleMini);
+  if ($('#panelFondo').hidden || !visible('monitor')) return;
+  if (document.visibilityState === 'visible') document.querySelectorAll(window.ypOcupado() ? '#listaEscenas [aria-pressed="true"] canvas,#listaEscenas button:hover canvas' : '#listaEscenas canvas').forEach(l => YVEscenas.mini(l, l.dataset.e, performance.now() / 1000));
+  bucleMini = setTimeout(moverMinis, window.ypOcupado() ? 125 : 60);
+}
+/* Video propio de fondo: queda solo en esta computadora (IndexedDB del navegador) */
+function bdFondo(modo, f){
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open('yupavideo-fondo', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('f');
+    r.onerror = () => mal(r.error);
+    r.onsuccess = () => { const tx = r.result.transaction('f', modo), q = f(tx.objectStore('f')); tx.oncomplete = () => { r.result.close(); ok(q.result); }; tx.onerror = tx.onabort = () => { r.result.close(); mal(tx.error); }; };
+  });
+}
+function ponerVideoFondo(blob){
+  return new Promise((ok, mal) => {
+    const v = document.createElement('video'); v.muted = v.loop = v.autoplay = v.playsInline = true;
+    v.onloadeddata = () => { if (fondoVid){ try{ fondoVid.pause(); URL.revokeObjectURL(fondoVid.src); }catch(e){} } fondoVid = v; v.play().catch(() => {}); ok(); };
+    v.onerror = () => { URL.revokeObjectURL(v.src); mal(new Error('video')); };
+    v.src = URL.createObjectURL(blob);
+  });
+}
+let fondoVidLeido = false;
+async function leerVideoFondo(){ if (fondoVidLeido) return; fondoVidLeido = true; try{ const b = await bdFondo('readonly', s => s.get('v')); if (b && !fondoVid){ await ponerVideoFondo(b); pintarFondos(); } }catch(e){} }
 try{ const u = leerLS('yv_fondo_img'); if (u){ fondoImg = new Image(); fondoImg.src = u; } }catch(e){}
 function pintarConFondo(c, W, H, f, fw, fh){
   try{ return YVFondo.pintar(c, W, H, f, fw, fh, fondoCfg); }
-  catch(e){ if (++fondoMal > 5){ fondoOn = ''; pintarFondos('El fondo falló en esta computadora y se apagó solo.'); avisoPC('El fondo falló y se apagó solo: la transmisión sigue normal.'); } return false; }
+  catch(e){ if (++fondoMal > 5){ fondoPend = fondoOn = ''; pintarFondos('El fondo falló en esta computadora y se apagó solo.'); avisoPC('El fondo falló y se apagó solo: la transmisión sigue normal.'); } return false; }
 }
 async function elegirFondo(id){
-  if (!id){ fondoOn = ''; pintarFondos(); return; }
-  const z = FONDOS.find(x => x[0] === id);
-  fondoCfg = id === 'imagen' ? {tipo: 'imagen', img: fondoImg} : id === 'desenfoque' ? {tipo: id} : {tipo: 'color', c1: z[2], c2: z[3]};
+  if (!id){ fondoTurno++; fondoPend = fondoOn = ''; pintarFondos(); return; }
+  const z = FONDOS.find(x => x[0] === id), turno = ++fondoTurno;
+  fondoPend = id;
+  fondoCfg = id.startsWith('esc:') ? {tipo: 'escena', esc: id.slice(4)} : id === 'video' ? {tipo: 'video', vid: fondoVid} : id === 'imagen' ? {tipo: 'imagen', img: fondoImg} : id === 'desenfoque' ? {tipo: id} : {tipo: 'color', c1: z[2], c2: z[3]};
   fondoMal = 0;
   try{
-    if (!window.YVFondo){ pintarFondos('Preparando…'); await cargarScript('fondo-personas.js'); }
-    if (!YVFondo.listo()){ pintarFondos('Preparando… la primera vez descarga unos 10 MB.'); await YVFondo.cargar(); }
+    if (!window.YVFondo || !YVFondo.listo()){ pintarFondos('Preparando… la primera vez descarga unos 10 MB.'); await prepararFondo(); }
+    if (turno !== fondoTurno) return;      // mientras se preparaba se eligió otro
     fondoOn = id; pintarFondos();
-  }catch(e){ fondoOn = ''; pintarFondos('No se pudo preparar el fondo. Usa Chrome o Edge y revisa el internet.'); }
+  }catch(e){ if (turno !== fondoTurno) return; fondoPend = fondoOn = ''; pintarFondos('No se pudo preparar el fondo. Usa Chrome o Edge y revisa el internet.'); }
 }
 function pintarFondos(nota){
   const l = $('#listaFondos'); l.textContent = '';
+  const le = $('#listaEscenas'); le.textContent = '';
+  YVEscenas.lista.map(e => ['esc:' + e.id, e.nombre]).concat([['video', fondoVid ? 'Tu video' : 'Subir video']]).forEach(([id, n]) => {
+    const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-pressed', (fondoPend || fondoOn) === id ? 'true' : 'false');
+    if (id !== 'video'){ const cv = document.createElement('canvas'); cv.width = 112; cv.height = 64; cv.dataset.e = id.slice(4); YVEscenas.mini(cv, cv.dataset.e, performance.now() / 1000); x.appendChild(cv); }
+    else { x.style.background = '#2A3B52'; if (fondoVid){ const v = document.createElement('video'); v.muted = v.loop = v.autoplay = v.playsInline = true; v.src = fondoVid.src; x.appendChild(v); } }
+    const s = document.createElement('span'); s.textContent = n; x.appendChild(s);
+    x.onclick = () => id === 'video' && (!fondoVid || fondoOn === 'video') ? $('#fdVideo').click() : elegirFondo(id);
+    le.appendChild(x);
+  });
   FONDOS.concat([['imagen', fondoImg ? 'Tu imagen' : 'Subir imagen']]).forEach(([id, n, a, b]) => {
     const x = document.createElement('button'); x.type = 'button'; x.textContent = n; x.setAttribute('aria-pressed', fondoOn === id ? 'true' : 'false');
     x.style.background = a ? `linear-gradient(135deg,${a},${b})` : id === 'imagen' && fondoImg ? `url("${fondoImg.src}") center/cover` : '#2A3B52';
@@ -1253,7 +1302,7 @@ function pintarFondos(nota){
     x.onclick = () => id === 'imagen' && (!fondoImg || fondoOn === 'imagen') ? $('#fdArchivo').click() : elegirFondo(id);
     l.appendChild(x);
   });
-  $('#fdEstado').textContent = nota || (fondoOn ? 'Encendido en la cámara en vivo.' + (fondoOn === 'imagen' ? ' Toca otra vez tu imagen para cambiarla.' : '') : '');
+  $('#fdEstado').textContent = nota || (fondoOn ? 'Encendido en la cámara en vivo.' + (fondoOn === 'imagen' ? ' Toca otra vez tu imagen para cambiarla.' : fondoOn === 'video' ? ' Toca otra vez tu video para cambiarlo.' : '') : '');
   $('#bFondo').textContent = fondoOn ? '👤 Fondo: sí' : '👤 Fondo'; $('#bFondo').className = fondoOn ? 'ambar' : 'sec';
 }
 $('#fdArchivo').addEventListener('change', e => {
@@ -1268,8 +1317,15 @@ $('#fdArchivo').addEventListener('change', e => {
   im.onerror = () => pintarFondos('Ese archivo no es una imagen.');
   im.src = URL.createObjectURL(a);
 });
+$('#fdVideo').addEventListener('change', async e => {
+  const a = e.target.files[0]; e.target.value = ''; if (!a) return;
+  if (a.size > 400 * 1048576){ pintarFondos('Ese video pesa más de 400 MB. Usa uno más liviano (un fondo en bucle suele pesar 5 a 50 MB).'); return; }
+  try{ await ponerVideoFondo(a); }catch(err){ pintarFondos('Este navegador no puede reproducir ese video. Prueba con un MP4.'); return; }
+  bdFondo('readwrite', s => s.put(a, 'v')).catch(() => avisoPC('El video se usará ahora, pero no se pudo guardar en esta computadora.'));
+  elegirFondo('video');
+});
 function cerrarPaneles(){ ['#panelLogo', '#panelTextos', '#panelProy', '#panelFondo'].forEach(p => $(p).hidden = true); }
-function abrirPanelFondo(){ cerrarPaneles(); pintarFondos(); $('#panelFondo').hidden = false; }
+function abrirPanelFondo(){ cerrarPaneles(); pintarFondos(); $('#panelFondo').hidden = false; moverMinis(); leerVideoFondo(); prepararFondo().catch(() => {}); }
 
 /* ---------- Logo sobre el video ---------- */
 let logosEmpresa = [];
@@ -1571,7 +1627,7 @@ function salirMonitor(){
   if (grabandoPC && !confirm('La laptop está grabando. Si sales, se termina la grabación y se guarda lo grabado. ¿Salir?')) return false;
   if (!grabandoPC && window.ypOcupado() && !confirm('Hay cámaras en vivo. Si sales, se corta la transmisión. ¿Salir?')) return false;
   if (grabandoPC) terminarRecPC();
-  fondoOn = '';
+  fondoTurno++; fondoPend = fondoOn = '';
   clearInterval(statsTimer); clearInterval(cicloPCTimer);
   cancelAnimationFrame(bucleProg);
   cerrarSalida();
