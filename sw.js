@@ -1,7 +1,7 @@
 // Yupavideo · service worker (Yupasoft)
 // Siempre intenta traer la versión nueva de internet; si no hay conexión, usa la guardada.
 // Las llamadas a Supabase y las conexiones de video NO pasan por aquí.
-const CACHE = 'yupavideo-v32';
+const CACHE = 'yupavideo-v33';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -40,8 +40,9 @@ self.addEventListener('fetch', e => {
   const propio = url.origin === location.origin;
   const libreria = ARCHIVOS.includes(e.request.url);
   if (!propio && !libreria) return;
+  // Pregunta siempre a GitHub si hay versión nueva (si no cambió, responde «igual» y no se descarga nada); sin internet, la copia guardada (2026-12-05)
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, propio ? { cache: 'no-cache' } : undefined)
       .then(r => {
         if (r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }
         return r;
