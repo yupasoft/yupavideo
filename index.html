@@ -164,6 +164,11 @@ label{font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:6px
 #dlgCarpeta p{margin:0;color:var(--sub);font-size:14px;line-height:1.5}
 #dlgCarpeta .fila-c{display:flex;flex-direction:column;gap:10px}
 #dlgCarpeta button.sec{padding:13px 16px;font-size:15px;border-radius:12px}
+#dlgCarpeta .pn{position:relative}
+#dlgCarpeta h3{padding-right:44px}
+#dcCerrar{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:10px;border:1px solid var(--borde,#36445A);background:transparent;color:inherit;font-size:18px;cursor:pointer;display:grid;place-items:center}
+#dcCerrar:hover{background:rgba(255,255,255,.08)}
+#dlgCarpeta .dcCancelar{align-self:flex-end;background:transparent;border:0;color:var(--sub);font:inherit;font-size:14px;padding:8px 4px;cursor:pointer;text-decoration:underline}
 .btnFin{width:50px;height:50px;border-radius:50%;padding:0;background:var(--rojo);color:#fff;font-size:20px;flex:none;box-shadow:0 0 0 3px #ffffff40}
 @media(max-width:380px){.btnRed,.btnFin{width:44px;height:44px;font-size:19px}}
 #avisoPC{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--ambar);color:var(--tinta);font-weight:700;padding:8px 14px;border-radius:10px;z-index:6;font-size:14px;max-width:90%;text-align:center}
@@ -237,6 +242,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
 #bandaPausa{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 60px);text-align:center}
 #bandaPausa span{background:var(--ambar);color:var(--tinta);font-weight:700;padding:8px 14px;border-radius:20px}
 #bandaPausa[hidden]{display:none}
+#bandaPausa small{display:block;width:max-content;max-width:min(88vw,420px);margin:10px auto 0;background:rgba(12,26,46,.85);color:#F4F7FA;font-size:13px;line-height:1.4;padding:7px 12px;border-radius:12px}
 .nota{font-size:13px;color:#fffc;text-align:center;position:absolute;bottom:calc(env(safe-area-inset-bottom) + 110px);left:10px;right:10px}
 .nota.alerta{color:var(--tinta);font-weight:700;background:var(--ambar);padding:8px;border-radius:8px}
 /* ---------- movimiento al pasar el cursor, como los botones de Yupafinanzas (pedido de Christian, 2026-11-15) ---------- */
@@ -373,12 +379,14 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
 <!-- ============ CARPETA DE GRABACIÓN (antes de abrir la transmisión) ============ -->
 <div id="dlgCarpeta" hidden role="dialog" aria-modal="true" aria-labelledby="dcTit">
   <div class="pn">
+    <button type="button" id="dcCerrar" onclick="cerrarDlgCarpeta()" aria-label="Cerrar" title="Cerrar">✕</button>
     <h3 id="dcTit">📁 ¿Dónde se guardará la grabación?</h3>
     <p>Elige la carpeta ahora. Ya en vivo, solo presionas <b>● Grabar</b> y empieza de inmediato.</p>
     <div class="fila-c">
       <button class="b-gran" id="dcMisma" onclick="carpetaInicio('misma')" hidden></button>
       <button class="b-gran" id="dcElegir" onclick="carpetaInicio('elegir')">📁 Elegir carpeta</button>
       <button class="sec" onclick="carpetaInicio('nada')">Solo en vivo por ahora (la elijo al grabar)</button>
+      <button type="button" class="dcCancelar" id="dcCancelar" onclick="cerrarDlgCarpeta()">Cancelar</button>
     </div>
   </div>
 </div>
@@ -520,7 +528,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
     </div>
   </div>
   <div id="bandaMic" hidden><span id="bandaMicTx"></span><button id="bandaMicB" onclick="alternarMic()" hidden>Activar</button></div>
-  <div id="bandaPausa" hidden><span>⏸ Transmisión en pausa</span></div>
+  <div id="bandaPausa" hidden><span>⏸ Transmisión en pausa</span><small>Puedes usar tu celular: al volver a Yupavideo sigue conectado solo. No cierres esta pestaña.</small></div>
   <div id="aviso"></div>
   <div class="nota" id="nota">No cierres esta pantalla ni cambies de app: la cámara se apaga.</div>
   <div class="abajo">
@@ -820,7 +828,10 @@ function ponerCarpeta(h){
   $('#bCarpeta').textContent = '📁 ' + h.name; $('#bCarpeta').hidden = false;
   bdCarpeta('readwrite', s => s.put(h, 'ultima')).catch(() => {});
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlgCarpeta').hidden) $('#dlgCarpeta').hidden = true; });
+// Cerrar el aviso sin abrir la transmisión: ✕, «Cancelar», Esc o clic en el fondo oscuro
+function cerrarDlgCarpeta(){ $('#dlgCarpeta').hidden = true; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlgCarpeta').hidden) cerrarDlgCarpeta(); });
+$('#dlgCarpeta').addEventListener('mousedown', e => { if (e.target === e.currentTarget) cerrarDlgCarpeta(); });
 async function arrancarMonitor(){
   entrar('monitor');
   $('#nombreEmpresa').textContent = ctx.empresa || 'Yupavideo';
@@ -870,14 +881,28 @@ function modoPrograma(){
   return 'ok';
 }
 /* Placa que ve el público: en pausa (con texto) o esperando cámara (solo logo) */
+let placaFondo = null;
+const CRUZ_PLACA = new Path2D('M610 340h80v180h145v80H690v360h-80V600H465v-80h145z');
 function dibujarPlaca(c, W, H, conTexto){
   const s = Math.min(W, H) / 720;
-  c.fillStyle = '#0C1A2E'; c.fillRect(0, 0, W, H);
+  // Fondo azul de noche con luz al centro (el degradado se arma una vez por tamaño)
+  if (!placaFondo || placaFondo.W !== W || placaFondo.H !== H || placaFondo.c !== c){
+    const g = c.createRadialGradient(W / 2, H * .45, 0, W / 2, H * .45, Math.hypot(W, H) * .6);
+    g.addColorStop(0, '#16305A'); g.addColorStop(.55, '#0C1A2E'); g.addColorStop(1, '#070F1C');
+    placaFondo = {W, H, c, g};
+  }
+  c.fillStyle = placaFondo.g; c.fillRect(0, 0, W, H);
   const im = imagenLogo(cfgLogo.id);
-  if (!im){      // la misma cruz suave del proyector de Yupaletras (al 6 %)
-    const k = Math.min(W, H) / 1300;
-    c.save(); c.globalAlpha = .06; c.fillStyle = '#fff'; c.translate((W - 1300 * k) / 2, (H - 1300 * k) / 2); c.scale(k, k);
-    c.fill(new Path2D('M610 340h80v180h145v80H690v360h-80V600H465v-80h145z')); c.restore();
+  if (!im){      // la cruz, más presente, con un resplandor turquesa que respira despacio
+    // sola: grande al centro · con el texto de pausa: más chica, arriba del texto (como el logo)
+    const r = (Math.sin(performance.now() / 1300) + 1) / 2, k = conTexto ? H * .42 / 1300 : Math.min(W, H) / 1300;
+    const y0 = conTexto ? H / 2 - 16 * s - 1210 * k : (H - 1300 * k) / 2;
+    c.save(); c.translate((W - 1300 * k) / 2, y0); c.scale(k, k);
+    const h = c.createRadialGradient(650, 650, 0, 650, 650, 430 + 40 * r);
+    h.addColorStop(0, `rgba(46,211,183,${(.16 + .1 * r).toFixed(3)})`); h.addColorStop(1, 'rgba(46,211,183,0)');
+    c.fillStyle = h; c.fillRect(150, 150, 1000, 1000);
+    c.globalAlpha = .22 + .06 * r; c.fillStyle = '#fff';
+    c.fill(CRUZ_PLACA); c.restore();
   }
   if (im){
     let lh = Math.min(H * (conTexto ? 0.3 : 0.38), W * 0.6 * im.naturalHeight / im.naturalWidth);
@@ -888,9 +913,9 @@ function dibujarPlaca(c, W, H, conTexto){
   if (conTexto){
     c.save(); c.textAlign = 'center'; c.textBaseline = 'top';
     c.fillStyle = '#F4F7FA'; c.font = `700 ${Math.round(40 * s)}px Sora, sans-serif`;
-    c.fillText('Transmisión en pausa', W / 2, H / 2 + (im ? 18 : -30) * s, W * 0.9);
+    c.fillText('Transmisión en pausa', W / 2, H / 2 + 18 * s, W * 0.9);
     c.fillStyle = '#9BB0C9'; c.font = `400 ${Math.round(24 * s)}px Sora, sans-serif`;
-    c.fillText('Volvemos en un momento', W / 2, H / 2 + (im ? 72 : 24) * s, W * 0.9);
+    c.fillText('Volvemos en un momento', W / 2, H / 2 + 72 * s, W * 0.9);
     c.restore();
   }
 }
@@ -988,7 +1013,8 @@ async function cicloPC(){
       if (f.tipo === 'oferta' && f.datos && f.datos.sdp) await atenderOferta(f.datos);
     }
     // cámaras que no vuelven en 90 segundos se retiran de la lista
-    camaras.forEach(c => { if (c.estado !== 'vivo' && Date.now() - (c.cortadaDesde || c.creado) > 90000) quitarCam(c); });
+    // (una en pausa desde el celular espera hasta 30 minutos: la persona pudo salir a usar su celular)
+    camaras.forEach(c => { if (c.estado !== 'vivo' && Date.now() - (c.cortadaDesde || c.creado) > (c.pausaTx ? 1800000 : 90000)) quitarCam(c); });
     actualizarPrograma();
   }catch(e){
     estadoPC(/no válida|vencida/i.test(e.message) ? 'Sala vencida · usa "Código nuevo"' : 'Sin internet · reintentando…', 'malo');
@@ -1009,7 +1035,8 @@ async function atenderOferta(d){
   if (!cam){
     if (camaras.size >= MAX_CAMS){
       // si hay una cámara caída, deja su lugar a la nueva
-      const caida = [...camaras.values()].find(c => c.estado !== 'vivo' && c.id !== camVivo) || [...camaras.values()].find(c => c.estado !== 'vivo');
+      const caidas = [...camaras.values()].filter(c => c.estado !== 'vivo').sort((a, b) => (a.pausaTx - b.pausaTx) || ((a.id === camVivo) - (b.id === camVivo)));
+      const caida = caidas[0];
       if (caida) quitarCam(caida);
     }
     if (camaras.size >= MAX_CAMS){
@@ -1083,7 +1110,8 @@ function camRecibeStream(cam, s){
 function camCortada(cam){
   if (cam.estado === 'cortada') return;
   cam.estado = 'cortada'; cam.cortadaDesde = Date.now();
-  if (camVivo === cam.id){
+  // En pausa desde el celular (por ejemplo, para usarlo un rato): se queda como la de en vivo con la placa de pausa, sin saltar a otra
+  if (camVivo === cam.id && !cam.pausaTx){
     const otra = [...camaras.values()].filter(c => c.id !== cam.id && c.estado === 'vivo').sort((a, b) => a.num - b.num)[0];
     if (otra){ elegirCam(otra.id); avisoPC(`La Cámara ${cam.num} perdió la señal: pasé a la Cámara ${otra.num}.`); }
   }
@@ -1185,7 +1213,7 @@ function pintarCams(){
     d.classList.toggle('envivo', vivo);
     d.classList.toggle('cortada', c.estado !== 'vivo');
     d.querySelector('.num').textContent = `${c.num}${vivo ? ' · EN VIVO' : ''}`;
-    let est = c.estado === 'vivo' ? (c.pausaTx ? '⏸ En pausa' : (vivo ? 'Al aire' : 'Lista')) : (c.estado === 'conectando' ? 'Conectando…' : 'Sin señal');
+    let est = c.estado === 'vivo' ? (c.pausaTx ? '⏸ En pausa' : (vivo ? 'Al aire' : 'Lista')) : (c.pausaTx ? '⏸ En pausa · usando su celular' : c.estado === 'conectando' ? 'Conectando…' : 'Sin señal');
     d.querySelector('.est').textContent = est;
     const bm = d.querySelector('.bMic'), suena = c.micPC && c.mic;
     bm.textContent = suena ? '🎤 Sí' : '🔇 No'; bm.classList.toggle('mudo', !suena);
@@ -2068,6 +2096,7 @@ async function subirCalidad(pc){
 }
 async function reabrirTodo(){
   try{ await abrirCamara(); }catch(e){ aviso('La cámara se apagó. Toca ↻ o sal y vuelve a entrar.'); return; }
+  aplicarEstadoPistas();      // conserva la pausa y el micrófono como estaban
   conectar();
 }
 function reconectarManual(){ conectar(); }
@@ -2147,8 +2176,21 @@ function salirCamara(){
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (visible('camara') || visible('monitor')) pantallaEncendida();
-  if (visible('camara')) cicloCel();
+  if (visible('camara')) volverAlCelular();
 });
+/* Volvió a Yupavideo después de usar otra aplicación: se reanuda solo, sin tocar nada (y si estaba en pausa, sigue en pausa) */
+async function volverAlCelular(){
+  ultSondeo = 0;
+  const vt = stream && stream.getVideoTracks()[0];
+  if (vt && vt.readyState === 'live' && vt.muted){      // el sistema le quitó la cámara: si no vuelve sola en 1,5 s, se abre otra vez
+    await esperar(1500);
+    if (!visible('camara')) return;
+  }
+  const v2 = stream && stream.getVideoTracks()[0];
+  if (!v2 || v2.readyState === 'ended' || v2.muted){ if (!ocupadoCel){ ocupadoCel = true; try{ await reabrirTodo(); }finally{ ocupadoCel = false; } } return; }
+  if (!pcCel || pcCel.connectionState !== 'connected'){ ultimoBien = 0; conectar(); return; }
+  cicloCel();
+}
 
 /* =====================================================================
    INSTALACIÓN COMO APP
