@@ -158,6 +158,14 @@ label{font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:6px
 .camAgregar{border:2px dashed var(--borde);border-radius:10px;padding:14px;text-align:center;color:var(--sub);background:transparent;font-weight:600;flex:none}
 .selAudio{flex-direction:row;align-items:center;gap:6px;color:var(--txt);font-size:14px}
 .selAudio select{padding:9px 10px}
+#dlgCarpeta{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(6,12,22,.72);padding:16px}
+#dlgCarpeta[hidden]{display:none}
+#dlgCarpeta .pn{width:min(520px,100%)}
+#dlgCarpeta p{margin:0;color:var(--sub);font-size:14px;line-height:1.5}
+#dlgCarpeta .fila-c{display:flex;flex-direction:column;gap:10px}
+#dlgCarpeta button.sec{padding:13px 16px;font-size:15px;border-radius:12px}
+.btnFin{width:50px;height:50px;border-radius:50%;padding:0;background:var(--rojo);color:#fff;font-size:20px;flex:none;box-shadow:0 0 0 3px #ffffff40}
+@media(max-width:380px){.btnRed,.btnFin{width:44px;height:44px;font-size:19px}}
 #avisoPC{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--ambar);color:var(--tinta);font-weight:700;padding:8px 14px;border-radius:10px;z-index:6;font-size:14px;max-width:90%;text-align:center}
 .lista-tx{display:flex;flex-direction:column;gap:8px}
 .tx-item{border:2px solid var(--borde);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--campo2)}
@@ -307,7 +315,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
           <ol class="pasos">
             <li><span>Abre la pantalla de transmisión en esta laptop. Aparece un código QR.</span></li>
             <li><span>En cada celular abre esta misma página, toca <b>¿Eres el celular-cámara?</b> y escanea el QR.</span></li>
-            <li><span>Elige qué cámara sale al aire (teclas 1, 2 o 3). Si quieres grabar, presiona Grabar y elige la carpeta.</span></li>
+            <li><span>Al abrir, elige la carpeta donde se guardará la grabación. Ya en vivo, elige qué cámara sale al aire (teclas 1, 2 o 3) y presiona Grabar cuando quieras.</span></li>
           </ol>
         </div>
         <div class="pn">
@@ -360,6 +368,19 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
   <div class="esc-marco"></div>
   <div class="esc-txt">Apunta al código QR que muestra la laptop</div>
   <button class="b-sec esc-cerrar" onclick="cerrarEscaner()">✕ Cancelar</button>
+</div>
+
+<!-- ============ CARPETA DE GRABACIÓN (antes de abrir la transmisión) ============ -->
+<div id="dlgCarpeta" hidden role="dialog" aria-modal="true" aria-labelledby="dcTit">
+  <div class="pn">
+    <h3 id="dcTit">📁 ¿Dónde se guardará la grabación?</h3>
+    <p>Elige la carpeta ahora. Ya en vivo, solo presionas <b>● Grabar</b> y empieza de inmediato.</p>
+    <div class="fila-c">
+      <button class="b-gran" id="dcMisma" onclick="carpetaInicio('misma')" hidden></button>
+      <button class="b-gran" id="dcElegir" onclick="carpetaInicio('elegir')">📁 Elegir carpeta</button>
+      <button class="sec" onclick="carpetaInicio('nada')">Solo en vivo por ahora (la elijo al grabar)</button>
+    </div>
+  </div>
 </div>
 
 <!-- ============ LAPTOP ============ -->
@@ -480,7 +501,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
     <button id="bCalidadProg" class="sec" onclick="cambiarCalidadProg()" title="Calidad del video final (proyector y grabación). Las cámaras se ajustan solas.">1080p</button>
     <label class="selAudio">🎤 <select id="selAudio" onchange="audioDe = this.value; aplicarAudio()"></select></label>
     <button id="bAudioGen" class="sec" onclick="alternarAudioGen()" title="Corta o devuelve el audio de toda la transmisión: proyector y grabación">🔊 Audio en vivo: sí</button>
-    <button id="bRecPC" class="rojo" onclick="alternarRecPC()" title="Primero eliges la carpeta; mientras no grabes, es solo en vivo">● Grabar</button>
+    <button id="bRecPC" class="rojo" onclick="alternarRecPC()" title="Graba en la carpeta elegida; mientras no grabes, es solo en vivo">● Grabar</button>
     <button id="bCarpeta" class="sec" onclick="elegirCarpeta()" title="Cambiar la carpeta donde se graba" hidden>📁 Carpeta</button>
     <button id="bPausaPC" class="sec" onclick="pausarPC()" hidden>⏸ Pausar grabación</button>
     <button id="bSonido" class="sec" onclick="sonido()">🔇 Escuchar</button>
@@ -496,7 +517,6 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
     <span class="estado" id="estCel" style="color:#fff"><span class="punto"></span>Conectando…</span>
     <div class="der">
       <button class="btnMini" onclick="voltear()" title="Si la imagen sale de cabeza">⇅</button>
-      <button class="btnMini" onclick="history.back()">✕ Salir</button>
     </div>
   </div>
   <div id="bandaMic" hidden><span id="bandaMicTx"></span><button id="bandaMicB" onclick="alternarMic()" hidden>Activar</button></div>
@@ -509,6 +529,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
     <button class="btnMic" id="bMic" onclick="alternarMic()" aria-label="Apagar el micrófono" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="raya" d="M4 3l16 18"/></svg></button>
     <button class="btnRed" id="bPausa" onclick="alternarPausaTx()" title="Pausar transmisión">⏸</button>
     <button class="btnRed" id="bGirar" onclick="girar()" title="Cambiar cámara">⟲</button>
+    <button class="btnFin" id="bFin" onclick="finalizarCel()" title="Finalizar la transmisión de este celular" aria-label="Finalizar la transmisión de este celular">■</button>
   </div>
 </section>
 
@@ -757,12 +778,54 @@ function estadoPC(txt, clase=''){ $('#estPC').innerHTML = `<span class="punto ${
 let avisoTimer = null;
 function avisoPC(txt){ $('#avisoPC').textContent = txt; $('#avisoPC').hidden = false; clearTimeout(avisoTimer); avisoTimer = setTimeout(() => $('#avisoPC').hidden = true, 6000); }
 
+/* Antes de abrir la transmisión se elige la carpeta de grabación (se recuerda en este equipo) */
+let carpetaGuardada = null;
+function bdCarpeta(modo, f){
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open('yupavideo-carpeta', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('c');
+    r.onerror = () => mal(r.error);
+    r.onsuccess = () => { try { const tx = r.result.transaction('c', modo), q = f(tx.objectStore('c')); tx.oncomplete = () => { r.result.close(); ok(q.result); }; tx.onerror = tx.onabort = () => { r.result.close(); mal(tx.error); }; } catch (e) { r.result.close(); mal(e); } };
+  });
+}
 async function iniciarMonitor(){
   if (!ctx || !ctx.vigente) return;
   prepararAudio();                       // dentro del clic: el navegador permite el audio
+  if (!window.showDirectoryPicker || carpeta) return arrancarMonitor();
+  carpetaGuardada = null;
+  try{ carpetaGuardada = await bdCarpeta('readonly', s => s.get('ultima')) || null; }catch(e){}
+  const b = $('#dcMisma');
+  b.hidden = !carpetaGuardada;
+  if (carpetaGuardada) b.textContent = '📁 Usar la misma: ' + carpetaGuardada.name;
+  $('#dcElegir').className = carpetaGuardada ? 'sec' : 'b-gran';
+  $('#dcElegir').textContent = carpetaGuardada ? '📁 Elegir otra carpeta' : '📁 Elegir carpeta';
+  $('#dlgCarpeta').hidden = false;
+  (carpetaGuardada ? b : $('#dcElegir')).focus();
+}
+async function carpetaInicio(modo){
+  prepararAudio();
+  if (modo === 'misma' && carpetaGuardada){
+    try{
+      const ok = (await carpetaGuardada.queryPermission({mode:'readwrite'})) === 'granted' || (await carpetaGuardada.requestPermission({mode:'readwrite'})) === 'granted';
+      if (!ok) return;                   // no dio permiso: sigue en la ventana para elegir otra
+      ponerCarpeta(carpetaGuardada);
+    }catch(e){ modo = 'elegir'; }
+  }
+  if (modo === 'elegir' && !(await elegirCarpeta())) return;
+  $('#dlgCarpeta').hidden = true;
+  arrancarMonitor();
+}
+function ponerCarpeta(h){
+  carpeta = h;
+  $('#bCarpeta').textContent = '📁 ' + h.name; $('#bCarpeta').hidden = false;
+  bdCarpeta('readwrite', s => s.put(h, 'ultima')).catch(() => {});
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlgCarpeta').hidden) $('#dlgCarpeta').hidden = true; });
+async function arrancarMonitor(){
   entrar('monitor');
   $('#nombreEmpresa').textContent = ctx.empresa || 'Yupavideo';
   if (!window.showDirectoryPicker) $('#bCarpeta').hidden = true;
+  else if (!carpeta){ $('#bCarpeta').textContent = '📁 Elegir carpeta'; $('#bCarpeta').hidden = false; }
   pantallaEncendida();
   prepararPrograma();
   cargarLogos(); cargarTextos();
@@ -1476,8 +1539,9 @@ function dibujarTexto(c, W, H){
 /* ---------- Grabación del programa ---------- */
 async function elegirCarpeta(){
   try{
-    carpeta = await window.showDirectoryPicker({mode:'readwrite'});
-    $('#bCarpeta').textContent = '📁 ' + carpeta.name; $('#bCarpeta').hidden = false;
+    const opc = {mode:'readwrite'};
+    if (carpeta || carpetaGuardada) opc.startIn = carpeta || carpetaGuardada;
+    ponerCarpeta(await window.showDirectoryPicker(opc));
     if (grabandoPC && segPC) { cerrarSegPC(); iniciarSegPC(); }
     return true;
   }catch(e){ return false; }
@@ -2055,6 +2119,11 @@ async function girar(){
     $('#vidCel').srcObject = stream;
     try{ await $('#vidCel').play(); }catch(e){}
   }catch(e){ facing = facing === 'environment' ? 'user' : 'environment'; }
+}
+/* Finalizar: este celular deja de ser cámara (la laptop lo retira al instante) */
+function finalizarCel(){
+  if (!confirm('¿Finalizar la transmisión de este celular? La cámara se apaga y sale del evento.')) return;
+  history.back();
 }
 function salirCamara(){
   try{ if (dcCel && dcCel.readyState === 'open') dcCel.send(JSON.stringify({adios: true})); }catch(e){}   // la laptop la retira al instante
