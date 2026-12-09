@@ -682,14 +682,17 @@ function pintarInicio(){
   $('#iniQuien').hidden = !conSesion; $('#linkAdmin').hidden = !conSesion; $('#bSalirIni').hidden = !conSesion;
   if (!conSesion){ $('#cintaComo').hidden = true; return; }
   const tieneEmpresa = !!ctx.empresa_id;
-  const vigente = tieneEmpresa && ctx.vigente;
+  const sinPermiso = !!ctx.sin_permiso;      // apagado a esta persona en el panel de permisos del portal (2026-12-09)
+  const vigente = tieneEmpresa && ctx.vigente && !sinPermiso;
   $('#iniUser').textContent = ctx.usuario || ctx.email || '';
   $('#iniOrg').textContent = ctx.empresa || 'Sin organización asignada';
   $('#iniRot').textContent = ctx.empresa || 'Yupavideo';
-  $('#iniTitulo').textContent = vigente ? 'Todo listo para transmitir' : (tieneEmpresa ? 'Tu licencia necesita atención' : 'Falta asignar tu organización');
+  $('#iniTitulo').textContent = vigente ? 'Todo listo para transmitir' : sinPermiso ? 'No tienes acceso a Yupavideo' : (tieneEmpresa ? 'Tu licencia necesita atención' : 'Falta asignar tu organización');
   $('#iniSub').textContent = vigente ? 'Abre la pantalla de transmisión para conectar tus cámaras.' : 'Por ahora no puedes abrir la pantalla de transmisión.';
   let chips = '', aviso = '';
-  if (tieneEmpresa){
+  if (sinPermiso){
+    aviso = 'El Responsable de tu organización no te dio acceso a Yupavideo. Pídeselo a él.';
+  } else if (tieneEmpresa){
     chips = vigente
       ? `<span class="chip ok">Licencia vigente</span><span class="chip">${ctx.vence_el ? 'hasta el ' + fechaBonita(ctx.vence_el) : 'sin vencimiento'}</span>`
       : `<span class="chip mal">Licencia ${ctx.activa ? 'vencida' : 'inactiva'}</span>${ctx.activa && ctx.vence_el ? `<span class="chip">venció el ${fechaBonita(ctx.vence_el)}</span>` : ''}`;
