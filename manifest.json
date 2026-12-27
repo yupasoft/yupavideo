@@ -2,7 +2,7 @@
   "name": "Yupavideo",
   "short_name": "Yupavideo",
   "description": "Transmisión y grabación de eventos: el celular es la cámara y la laptop muestra y graba en vivo. Por Yupasoft.",
-  "id": "./",
+  "id": "/yupavideo/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

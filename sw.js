@@ -1,13 +1,14 @@
 // Yupavideo · service worker (Yupasoft)
 // Siempre intenta traer la versión nueva de internet; si no hay conexión, usa la guardada.
 // Las llamadas a Supabase y las conexiones de video NO pasan por aquí.
-const CACHE = 'yupavideo-v34';
+const CACHE = 'yupavideo-v35';
 const ARCHIVOS = [
   './',
   './index.html',
   './admin.html',
   './fondo-personas.js',
   './escenas.js',
+  '../portal/imagenes.js',
   '../portal/proyector.js',
   '../portal/pixel.js',
   '../portal/pixel.webp',

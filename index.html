@@ -416,6 +416,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
       <span class="chip ok" id="chipRespaldo" hidden title="Si la conexión directa falla (datos móviles o WiFi que aísla equipos), el video pasa por el servidor de respaldo">🛡 Respaldo activo</span>
       <button class="sec" id="bSalida" onclick="abrirProyector()" title="La ventana que va en la pantalla LED o el proyector. Ahí eliges qué se ve: el video en vivo, las cámaras o las letras">🖥 Proyector Yupasoft</button>
       <button class="sec" id="bFondo" onclick="abrirPanelFondo()" title="Deja a las personas y cambia lo que hay detrás">👤 Fondo</button>
+      <button class="sec" id="bBiblioteca" onclick="PY && PY.biblioteca()" title="Tus imágenes: súbelas de cualquier carpeta, proyéctalas o úsalas de fondo">🖼 Biblioteca de imágenes</button>
       <button class="sec" id="bTextos" onclick="abrirPanelTextos()">✎ Textos</button>
       <button class="sec" id="bLogo" onclick="abrirPanelLogo()">🏷 Logo: ninguno</button>
       <button class="sec" data-a="tema" id="bTemaMon" title="Cambiar tema" aria-label="Cambiar tema"></button>
@@ -541,6 +542,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
   </div>
 </section>
 
+<script src="../portal/imagenes.js"></script>
 <script src="../portal/proyector.js"></script>
 <script src="escenas.js"></script>
 <script>
@@ -914,12 +916,12 @@ function dibujarNoche(c, W, H){
     c.fillStyle = h; c.fillRect(x - ro, y - ro, ro * 2, ro * 2);
   };
   c.save(); c.globalCompositeOperation = 'screen';
-  luz(23 * m, 17 * m, 35 * m, '46,211,183', .28, 18 * m, 14 * m, 1.15, vaiven(t, 22000));
-  luz(W - 16 * m, H - 10 * m, 30 * m, '242,169,59', .22, -16 * m, -12 * m, 1.1, vaiven(t, 26000));
-  luz(W * .4 + 25 * m, H * .55 + 25 * m, 25 * m, '91,124,255', .2, 18 * m, 14 * m, 1.15, vaiven(t, 30000, true));
+  luz(23 * m, 17 * m, 35 * m, '46,211,183', .28, 18 * m, 14 * m, 1.15, vaiven(t, 11000));
+  luz(W - 16 * m, H - 10 * m, 30 * m, '242,169,59', .22, -16 * m, -12 * m, 1.1, vaiven(t, 13000));
+  luz(W * .4 + 25 * m, H * .55 + 25 * m, 25 * m, '91,124,255', .2, 18 * m, 14 * m, 1.15, vaiven(t, 15000, true));
   c.restore();
-  // los puntitos bajan despacio (40 s por vuelta) y se apagan hacia los bordes
-  const f = (t % 40000) / 40000, ox = (f * 4 * m) % N.ts, oy = (f * 40 * m) % N.ts, gc = N.gc;
+  // los puntitos bajan despacio (20 s por vuelta) y se apagan hacia los bordes
+  const f = (t % 20000) / 20000, ox = (f * 4 * m) % N.ts, oy = (f * 40 * m) % N.ts, gc = N.gc;
   gc.globalCompositeOperation = 'source-over'; gc.clearRect(0, 0, W, H);
   gc.save(); gc.translate(ox, oy); gc.fillStyle = N.pat; gc.fillRect(-N.ts, -N.ts, W + 2 * N.ts, H + 2 * N.ts); gc.restore();
   gc.globalCompositeOperation = 'destination-in'; gc.fillStyle = N.mk; gc.fillRect(0, 0, W, H);
@@ -1352,7 +1354,9 @@ function alCambiarProyector(){
 if (PY){
   const doc = enEspacio ? window.parent.document : document;
   doc.addEventListener('yproy', alCambiarProyector);
-  window.addEventListener('pagehide', () => doc.removeEventListener('yproy', alCambiarProyector));
+  // Las imágenes de la biblioteca también sirven detrás de las personas
+  if (PY.personas) PY.personas(x => { if (!visible('monitor')){ window.parent.ypAviso ? window.parent.ypAviso('Primero abre la pantalla de transmisión de Yupavideo.') : avisoPC('Primero abre la pantalla de transmisión.'); return; } abrirPanelFondo(); usarImagen(x.blob); });
+  window.addEventListener('pagehide', () => { doc.removeEventListener('yproy', alCambiarProyector); if (PY.personas) PY.personas(null); });
 }
 function cerrarSalida(){ if (!PY) return; PY.fuentes(null); if (!enEspacio) PY.cerrar(); }
 /* Para el panel izquierdo del portal: ¿se puede cerrar sin cortar nada? */
@@ -1423,18 +1427,18 @@ function pintarFondos(nota){
     x.onclick = () => id === 'video' && (!fondoVid || fondoOn === 'video') ? $('#fdVideo').click() : elegirFondo(id);
     le.appendChild(x);
   });
-  FONDOS.concat([['imagen', fondoImg ? 'Tu imagen' : 'Subir imagen']]).forEach(([id, n, a, b]) => {
+  FONDOS.concat([['imagen', fondoImg ? 'Tu imagen' : 'Elegir imagen']]).forEach(([id, n, a, b]) => {
     const x = document.createElement('button'); x.type = 'button'; x.textContent = n; x.setAttribute('aria-pressed', fondoOn === id ? 'true' : 'false');
     x.style.background = a ? `linear-gradient(135deg,${a},${b})` : id === 'imagen' && fondoImg ? `url("${fondoImg.src}") center/cover` : '#2A3B52';
     if (id === 'blanco'){ x.style.color = '#0C1A2E'; x.style.textShadow = 'none'; }
-    x.onclick = () => id === 'imagen' && (!fondoImg || fondoOn === 'imagen') ? $('#fdArchivo').click() : elegirFondo(id);
+    x.onclick = () => id === 'imagen' && (!fondoImg || fondoOn === 'imagen') ? pedirImagen() : elegirFondo(id);
     l.appendChild(x);
   });
   $('#fdEstado').textContent = nota || (fondoOn ? 'Encendido en la cámara en vivo.' + (fondoOn === 'imagen' ? ' Toca otra vez tu imagen para cambiarla.' : fondoOn === 'video' ? ' Toca otra vez tu video para cambiarlo.' : '') : '');
   $('#bFondo').textContent = fondoOn ? '👤 Fondo: sí' : '👤 Fondo'; $('#bFondo').className = fondoOn ? 'ambar' : 'sec';
 }
-$('#fdArchivo').addEventListener('change', e => {
-  const a = e.target.files[0]; e.target.value = ''; if (!a) return;
+$('#fdArchivo').addEventListener('change', e => { const a = e.target.files[0]; e.target.value = ''; if (a) usarImagen(a); });
+function usarImagen(a){
   const im = new Image();
   im.onload = () => {      // se guarda reducida en este equipo
     const k = Math.min(1, 1920 / im.naturalWidth, 1080 / im.naturalHeight), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
@@ -1444,7 +1448,9 @@ $('#fdArchivo').addEventListener('change', e => {
   };
   im.onerror = () => pintarFondos('Ese archivo no es una imagen.');
   im.src = URL.createObjectURL(a);
-});
+}
+// La imagen se elige (o se sube) en la biblioteca de imágenes
+function pedirImagen(){ if (PY && PY.biblioteca) PY.biblioteca({elegir: x => usarImagen(x.blob)}); else $('#fdArchivo').click(); }
 $('#fdVideo').addEventListener('change', async e => {
   const a = e.target.files[0]; e.target.value = ''; if (!a) return;
   if (a.size > 400 * 1048576){ pintarFondos('Ese video pesa más de 400 MB. Usa uno más liviano (un fondo en bucle suele pesar 5 a 50 MB).'); return; }
