@@ -171,6 +171,8 @@ label{font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:6px
 #dlgCarpeta .dcCancelar{align-self:flex-end;background:transparent;border:0;color:var(--sub);font:inherit;font-size:14px;padding:8px 4px;cursor:pointer;text-decoration:underline}
 .btnFin{width:50px;height:50px;border-radius:50%;padding:0;background:var(--rojo);color:#fff;font-size:20px;flex:none;box-shadow:0 0 0 3px #ffffff40}
 @media(max-width:380px){.btnRed,.btnFin{width:44px;height:44px;font-size:19px}}
+/* En pantallas medianas el nombre corto, para que los botones de arriba queden en una sola fila */
+.bbC{display:none}@media(max-width:1500px){.bbL{display:none}.bbC{display:inline}}
 #avisoPC{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--ambar);color:var(--tinta);font-weight:700;padding:8px 14px;border-radius:10px;z-index:6;font-size:14px;max-width:90%;text-align:center}
 .lista-tx{display:flex;flex-direction:column;gap:8px}
 .tx-item{border:2px solid var(--borde);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--campo2)}
@@ -416,7 +418,7 @@ input[type=checkbox]{width:auto;accent-color:var(--turq)}
       <span class="chip ok" id="chipRespaldo" hidden title="Si la conexión directa falla (datos móviles o WiFi que aísla equipos), el video pasa por el servidor de respaldo">🛡 Respaldo activo</span>
       <button class="sec" id="bSalida" onclick="abrirProyector()" title="La ventana que va en la pantalla LED o el proyector. Ahí eliges qué se ve: el video en vivo, las cámaras o las letras">🖥 Proyector Yupasoft</button>
       <button class="sec" id="bFondo" onclick="abrirPanelFondo()" title="Deja a las personas y cambia lo que hay detrás">👤 Fondo</button>
-      <button class="sec" id="bBiblioteca" onclick="PY && PY.biblioteca()" title="Tus imágenes: súbelas de cualquier carpeta, proyéctalas o úsalas de fondo">🖼 Biblioteca de imágenes</button>
+      <button class="sec" id="bBiblioteca" onclick="PY && PY.biblioteca()" title="Tus imágenes: súbelas de cualquier carpeta, proyéctalas o úsalas de fondo">🖼 <span class="bbL">Biblioteca de imágenes</span><span class="bbC">Imágenes</span></button>
       <button class="sec" id="bTextos" onclick="abrirPanelTextos()">✎ Textos</button>
       <button class="sec" id="bLogo" onclick="abrirPanelLogo()">🏷 Logo: ninguno</button>
       <button class="sec" data-a="tema" id="bTemaMon" title="Cambiar tema" aria-label="Cambiar tema"></button>
