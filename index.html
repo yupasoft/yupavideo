@@ -782,6 +782,11 @@ let bucleProg = 0, lienzoProg = null;
 let salaPC = '', desdePC = 0, cicloPCTimer = null, ocupadoPC = false;
 const camaras = new Map();          // id de cámara → datos de esa cámara
 let camVivo = null, audioDe = 'vivo', pausaPrograma = false;
+/* Vigilancia de la grabación (Christian, 2026-12-28): nunca decir «Grabando» si no se está guardando.
+   grabMal: '' todo bien · 'caida' el grabador se detuvo solo y se reintenta · 'quieta' hace rato que no se guarda nada.
+   Chrome entrega el video cada varios segundos (medido: el primero a los 17 s), por eso se espera SIN_GUARDAR_S antes de avisar. */
+const SIN_GUARDAR_S = 30;
+let grabMal = '', sinParte = 0;
 let carpeta = null, grabandoPC = false, pausadoPC = false, grabAutoPausada = false, segPC = null, nSegPC = 0, totalPC = 0, relojPC = null;
 let statsTimer = null;
 let formatoProg = leerLS('yv_formato') || 'h';
@@ -1628,6 +1633,7 @@ async function alternarRecPC(){
   // Grabar = elegir la carpeta; si se cancela, sigue solo en vivo. (Donde el navegador no deja elegir carpeta, se descarga por partes.)
   if (!carpeta && window.showDirectoryPicker && !(await elegirCarpeta())) return;
   if (grabandoPC || !visible('monitor')) return;
+  grabMal = ''; sinParte = 0;
   grabandoPC = true; pausadoPC = false; grabAutoPausada = false; nSegPC = 0; totalPC = 0;
   $('#bRecPC').textContent = '■ Terminar grabación'; $('#bRecPC').className = 'sec';
   $('#bPausaPC').hidden = false; $('#bPausaPC').textContent = '⏸ Pausar grabación';
@@ -1638,7 +1644,7 @@ async function alternarRecPC(){
 }
 function terminarRecPC(){
   grabandoPC = false; pausadoPC = false; grabAutoPausada = false;
-  cerrarSegPC();
+  cerrarSegPC(); grabMal = '';
   clearInterval(relojPC);
   $('#bPausaPC').hidden = true;
   $('#bRecPC').textContent = '● Grabar'; $('#bRecPC').className = 'rojo';
@@ -1650,22 +1656,54 @@ function pausarPC(){
   if (!pausadoPC) grabAutoPausada = false;
   if (segPC && segPC.rec){
     if (pausadoPC && segPC.rec.state === 'recording') segPC.rec.pause();
-    if (!pausadoPC && segPC.rec.state === 'paused') segPC.rec.resume();
+    if (!pausadoPC && segPC.rec.state === 'paused') { segPC.ult = Date.now(); segPC.rec.resume(); }
   }
   if (!pausadoPC && !segPC) iniciarSegPC();
   $('#bPausaPC').textContent = pausadoPC ? '▶ Reanudar grabación' : '⏸ Pausar grabación';
   pintarPC();
 }
 function tickPC(){
+  vigilarGrab();
   if (!pausadoPC && segPC && segPC.rec && segPC.rec.state === 'recording'){
     totalPC++; segPC.acum++;
     if (segPC.acum >= (segPC.writable ? SEG_CARPETA_MIN : SEG_DESCARGA_MIN) * 60) { cerrarSegPC(); iniciarSegPC(); }
   }
   pintarPC();
 }
+function vigilarGrab(){
+  if (!grabandoPC || pausadoPC) { sinParte = 0; return; }
+  const seg = segPC;
+  if (!seg){ if (++sinParte >= 3) { sinParte = 0; iniciarSegPC(); } return; }      // sin parte abierta: se vuelve a intentar cada 3 segundos
+  sinParte = 0;
+  if (!seg.rec) return;
+  if (seg.rec.state === 'inactive') { grabCayo(seg); return; }      // por si el navegador no avisó que se detuvo
+  if (Date.now() - seg.ult > SIN_GUARDAR_S * 1000 && grabMal !== 'quieta'){
+    grabMal = 'quieta'; avisoPC('Hace ' + SIN_GUARDAR_S + ' segundos que la grabación no guarda nada. Revisa el disco o el USB; si sigue así, termina y vuelve a grabar.');
+  }
+}
+// El grabador se detuvo sin que nadie lo pidiera: lo grabado se guarda y se sigue en una parte nueva
+function grabCayo(seg){
+  if (segPC !== seg || !grabandoPC) return;
+  segPC = null; sinParte = 0;
+  if (!grabMal || seg.bytes) avisoPC('La grabación se detuvo sola. Lo grabado hasta aquí se guarda y sigo en una parte nueva.');
+  grabMal = 'caida'; pintarPC();
+}
+// Algo se guardó de verdad
+function grabGuardo(seg, n){ seg.ult = Date.now(); seg.bytes += n; if (segPC === seg && grabMal) { grabMal = ''; pintarPC(); } }
+// Cierra el archivo de una parte; si quedó vacío, lo quita de la carpeta
+async function cerrarArchivo(seg){
+  if (!seg.writable) return;
+  const w = seg.writable; seg.writable = null;
+  await seg.cola; try{ await w.close(); }catch(e){}
+  if (!seg.bytes && seg.dir && seg.dir.removeEntry) { try{ await seg.dir.removeEntry(seg.nombre); }catch(e){} }
+}
 function pintarPC(){
   $('#recPCtag').hidden = !grabandoPC && !camaras.size;
   if (!grabandoPC){ $('#recPCtag').innerHTML = '<span class="punto vivo"></span>En vivo · sin grabar'; return; }
+  if (grabMal && !pausadoPC){
+    $('#recPCtag').innerHTML = '<span class="punto malo"></span>' + (grabMal === 'caida' ? 'La grabación se detuvo · reintentando' : '⚠ La grabación no está guardando') + ` · ${reloj(totalPC)} · parte ${nSegPC}`;
+    return;
+  }
   $('#recPCtag').innerHTML = pausadoPC
     ? `<span class="punto pausa"></span>Grabación en pausa · ${reloj(totalPC)} · parte ${nSegPC}`
     : `<span class="punto rec"></span>Grabando · ${reloj(totalPC)} · parte ${nSegPC}`;
@@ -1676,7 +1714,7 @@ async function iniciarSegPC(){
   nSegPC++;
   const mt = tipoVideo();
   const nombre = nombreArchivo('laptop', nSegPC, extDe(mt));
-  const seg = { rec:null, writable:null, trozos:[], nombre, cola:Promise.resolve(), acum:0 };
+  const seg = { rec:null, writable:null, trozos:[], nombre, cola:Promise.resolve(), acum:0, ult:Date.now(), bytes:0, dir:carpeta };
   segPC = seg;
   if (carpeta){
     try{ const fh = await carpeta.getFileHandle(nombre, {create:true}); seg.writable = await fh.createWritable(); }
@@ -1687,19 +1725,31 @@ async function iniciarSegPC(){
   }
   if (segPC !== seg) { if (seg.writable) seg.writable.close().catch(()=>{}); return; }
   try{ seg.rec = new MediaRecorder(s, mt ? {mimeType:mt, videoBitsPerSecond: calidadProg === '1080' ? 10000000 : 6000000} : {}); }
-  catch(e){ seg.rec = new MediaRecorder(s); }
+  catch(e){ try{ seg.rec = new MediaRecorder(s); }catch(e2){ return noArranca(seg); } }
   seg.rec.ondataavailable = e => {
     if (!e.data.size) return;
-    if (seg.writable) seg.cola = seg.cola.then(() => seg.writable.write(e.data)).catch(err => fallaGrabar(seg, err));
-    else seg.trozos.push(e.data);
+    const w = seg.writable;
+    if (w) seg.cola = seg.cola.then(() => w.write(e.data)).then(() => grabGuardo(seg, e.data.size)).catch(err => fallaGrabar(seg, err));
+    else { seg.trozos.push(e.data); grabGuardo(seg, e.data.size); }
   };
   seg.rec.onstop = async () => {
-    if (seg.writable){ await seg.cola; try{ await seg.writable.close(); }catch(e){} }
+    grabCayo(seg);      // solo hace algo si la parte seguía abierta: nadie pidió detenerla
+    if (seg.writable) await cerrarArchivo(seg);
     else descargar(seg.trozos, seg.rec.mimeType, seg.nombre);
   };
-  seg.rec.start(1000);
+  seg.rec.onerror = () => { try{ if (seg.rec.state !== 'inactive') seg.rec.stop(); }catch(e){} };      // al detenerse, «onstop» guarda y sigue
+  try{ seg.ult = Date.now(); seg.rec.start(1000); }catch(e){ return noArranca(seg); }
   if (pausadoPC) seg.rec.pause();
   pintarPC();
+}
+// El grabador no pudo ni empezar: se avisa una vez y tickPC lo vuelve a intentar
+function noArranca(seg){
+  seg.rec = null; cerrarArchivo(seg);
+  if (segPC !== seg) return;
+  segPC = null; nSegPC--; sinParte = 0;
+  if (!grabandoPC) return;
+  if (grabMal !== 'caida') avisoPC('La grabación no pudo empezar. Sigo intentando; mientras tanto no se está grabando.');
+  grabMal = 'caida'; pintarPC();
 }
 /* La carpeta dejó de aceptar (disco lleno, USB retirado): se avisa y se sigue por Descargas en vez de perder el resto sin saberlo */
 function fallaGrabar(seg){
